@@ -2,11 +2,18 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<meta name="guide-version" content="59a5914c102b26b913ca50d9">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#122644">
 <title>Бангкок ’27 — новогодняя карта и афиша</title>
 <meta name="description" content="Новый год в Бангкоке. Карта, концерты, места у реки, клубы, отели и метро с 31 декабря 2026 по 3 января 2027.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23162644'/%3E%3Cpath stroke='%23ffad60' stroke-width='3' d='M16 4v24M4 16h24M7 7l18 18M25 7L7 25'/%3E%3C/svg%3E">
+<script>
+// Start the whole offline install while the browser is still parsing the guide.
+const beginGuideInstall = () => navigator.serviceWorker.register('./sw.js', {scope:'./', updateViaCache:'none'});
+let firstGuideInstall = location.protocol !== 'file:' && window.isSecureContext && 'serviceWorker' in navigator
+ ? beginGuideInstall().catch(() => null) : null;
+</script>
 <!-- BSD 2-Clause License
 
 Copyright (c) 2010-2023, Volodymyr Agafonkin
@@ -957,6 +964,16 @@ nav [data-tab=spicy][aria-pressed=true]:after{background:#af3050}
 @media(max-width:500px){nav{grid-template-columns:repeat(20,minmax(0,1fr))}nav button{grid-column:span 5}nav button:nth-child(n+5){grid-column:span 4;font-size:11px;gap:2px}nav button:nth-child(n+5) i{display:none}#audienceBar{margin:9px 0 0}}
 @media(max-width:385px){nav button:nth-child(n+5){font-size:10px}nav button:nth-child(5){grid-column:span 3}nav button[data-tab=fav]{grid-column:span 5}}
 
+#storagePanel{margin:14px 0 18px;background:#f0f6f6;border-radius:14px;padding:14px 16px}
+#offlineStatus{color:#155b52;font-size:14px}
+#storagePanel p{font-size:13px;margin:6px 0 2px}
+#checkUpdate{color:#185d7a;font-size:14px;font-weight:650;padding:7px 0 2px;text-decoration:underline;text-underline-offset:3px}
+#about{position:relative}
+#about.cached::after{content:'';position:absolute;right:1px;bottom:2px;width:8px;height:8px;background:#078969;border:2px solid white;border-radius:50%}
+#newVersion{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:16px;max-width:95vw;width:max-content;color:#fff;background:#172944;box-shadow:0 5px 24px #12243b33;font-size:14px;z-index:1500}
+#newVersion button{min-height:36px;color:white;font-size:14px}
+#openUpdate{padding:6px 12px;background:#23796f;border-radius:10px;font-weight:bold}
+
 </style>
 </head>
 <body>
@@ -992,7 +1009,7 @@ nav [data-tab=spicy][aria-pressed=true]:after{background:#af3050}
 <label><input type="checkbox" id="showrail" checked>Станции BTS и MRT</label>
 <label><input type="checkbox" id="borders">Границы Банг Рака</label>
 <label><input type="checkbox" id="lines" checked>Выделенные улицы</label>
-<label><input type="checkbox" id="online">Стандартная карта OSM</label>
+<label><input type="checkbox" id="online">Онлайн-карта OSM</label>
 <small>Стандартная карта загружается по сети. Основная карта встроена в страницу.</small>
 </div>
 <div id="notice" role="status"></div>
@@ -1025,15 +1042,24 @@ nav [data-tab=spicy][aria-pressed=true]:after{background:#af3050}
 <div id="detail" hidden></div>
 </aside>
 </main>
+<div id="newVersion" role="status" hidden>
+<strong>Карта обновлена</strong>
+<button id="openUpdate">Открыть</button><button id="laterUpdate" aria-label="Напомнить при следующем открытии">Позже</button>
+</div>
 <dialog id="guide"><button aria-label="Закрыть" class="close"><i data-icon="close"></i></button>
 <h2>Бангкок ’27</h2>
+<section id="storagePanel">
+<strong id="offlineStatus" role="status">Проверяем офлайн-копию…</strong>
+<p>При первом открытии сохраняются вся встроенная карта, карточки, иллюстрации и PNG. Дождись зелёной точки у кнопки информации. Фильтры и избранное работают без сети. Для внешних сайтов и стандартного слоя OSM нужен интернет.</p>
+<button id="checkUpdate" hidden>Проверить обновления</button>
+</section>
 <p>Афиша с 31 декабря 2026 по 3 января 2027. В конце списка есть вечеринки 25 и 26 декабря. Время местное, UTC+7. События после полуночи относятся к дню начала вечеринки.</p>
 <p>Данные собраны 18 декабря 2026 года. Цены в батах указаны по афишам. Наличие билетов, сборы и условия входа проверяй у организаторов. Метки с подписью «Ориентир» показывают район поиска. Для закрытых событий без адреса доступна только карточка.</p>
 <p>В «Топах» собраны четыре подборки. Выбор основан на расположении, отзывах и программе на 31 декабря. В Go-Go можно выбрать район, тип публики и формат. Публику оцениваем по обзорам и району. «18++» объединяет бурлеск, фетиш-вечеринки и перформансы. Возраст на входе смотри у организатора.</p>
 <p>Для отелей проверяли 30 декабря — 3 января, один номер на двоих. Суммы указаны в долларах за четыре ночи. Тарифы и оценки меняются. Архивные предложения оставлены для сравнения. В фильтрах можно выбрать тариф с двуспальной кроватью или оценку от 8 при 100 и более отзывах.</p>
 <p>«18+» объединяет бары, шоу, ночные улицы и клубы для пар. Возрастные условия устанавливает площадка. Вкладка «Без точки» собирает карточки без координат, в том числе закрытые встречи. Приблизительные места остаются на карте как ориентиры.</p>
 <p>Плюсы и минусы — краткие выводы из описаний и обзоров. Впечатления гостей относятся к площадкам и предыдущим вечерам. Новогодние события отмечены отдельно. Иллюстрации условные.</p>
-<p>Под адресом расположены ссылки на связанные площадки и события. Кнопка «Назад» возвращает к предыдущей карточке. На карте видны группы соседних мест. Нажми на цифру, чтобы увидеть список. Избранное хранится в этом браузере. Геолокация включается только по нажатию. Для поездки без интернета сохрани HTML и открой его в браузере.</p>
+<p>Под адресом расположены ссылки на связанные площадки и события. Кнопка «Назад» возвращает к предыдущей карточке. На карте видны группы соседних мест. Нажми на цифру, чтобы увидеть список. Избранное хранится в этом браузере. Геолокация включается только по нажатию. Браузер может очистить кэш при нехватке места. Для резервной копии скачай HTML.</p>
 <div class="actions"><a href="./bangkok-27.png" target="_blank">Карта для телефона ↗</a><a href="./index.html" download="Bangkok-27.html" id="savefile">Скачать HTML ↓</a></div>
 <p class="credits">Геоданные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Выгрузка <a href="https://download.bbbike.org/osm/bbbike/Bangkok/" target="_blank" rel="noopener">BBBike</a> от 13.12.2026. <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet 1.9.4</a>. Иллюстрации условные.</p>
 </dialog>
@@ -6789,6 +6815,8 @@ function filters(){
  $('#chips').scrollLeft=0;
  $('#chips').innerHTML=items.map(([k,n])=>'<button data-filter="'+k+'" aria-pressed="'+((tab==='events'?day:category)===k)+'" style="--c:'+(cat[k]?.[1]||'inherit')+'">'+(cat[k]?icon(k,15):'')+n+'</button>').join('');
 }
+// Build both sizes before opening any card, even for a direct link into a filtered view.
+const illustrations = new Map(data.map(p => [p.id, scene(p, false, true)]));
 const thumbs={};
 function row(p){
  const [name,color]=cat[p.c], date=tab==='spicy'&&special.has(p.id)?(p.day?dayName(p.day)+' · ':'')+special.get(p.id)[1]:tab==='hotels'&&p.stay?(p.stay.private?'Студия':p.stay.tier==='value'?'Цена и качество':p.stay.tier==='sleep'?'Переночевать':name):tab==='gogo'&&p.zone==='outside'?'Клуб с шоу':tab==='gogo'&&p.zone?(picks.get(p.id)?.key==='bars'?'Топ · '+picks.get(p.id).pos+' / 6':p.adult.includes('street')?'Улица или комплекс':'Go-Go'):p.day?dayName(p.day)+' · '+p.time:tab==='adult'&&p.adult?p.adult.map(k=>nightTypes[k]).join(' · '):name;
@@ -6796,7 +6824,7 @@ function row(p){
   const picture=scene(p);
   thumbs[p.id]=typeof URL!=='undefined'&&URL.createObjectURL?URL.createObjectURL(new Blob([picture],{type:'image/svg+xml'})):'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(picture);
  }
- return '<article class="row" data-row="'+p.id+'" style="--c:'+color+'"><button class="hit" aria-label="Открыть '+p.n+'" data-place="'+p.id+'"></button><img class="pic" alt="" loading="lazy" src="'+thumbs[p.id]+'"><div class="summary"><em>'+icon(p.c,13)+date+(p.status==='regular'?' · обычно':'')+'</em><strong>'+p.n+'</strong><p>'+p.r+'</p>'+(tab==='gogo'&&p.audience?'<small class="audTag">'+audiences[p.audience]+'</small>':'')+'<span>'+(tab==='hotels'&&p.stay?[score(p.stay),rate(p.stay)||'Уточнить цену',p.stay.double?'Двуспальная кровать':!p.loc?'Без точки':p.id==='kok'?'Две отдельные кровати':''].filter(Boolean).join('<br>'):!p.loc&&tab!=='unpinned'?'Без точки · '+p.t:p.cost||p.t)+'</span></div>'+heart(p)+'</article>'
+ return '<article class="row" data-row="'+p.id+'" style="--c:'+color+'"><button class="hit" aria-label="Открыть '+p.n+'" data-place="'+p.id+'"></button><img class="pic" alt="" loading="eager" decoding="async" src="'+thumbs[p.id]+'"><div class="summary"><em>'+icon(p.c,13)+date+(p.status==='regular'?' · обычно':'')+'</em><strong>'+p.n+'</strong><p>'+p.r+'</p>'+(tab==='gogo'&&p.audience?'<small class="audTag">'+audiences[p.audience]+'</small>':'')+'<span>'+(tab==='hotels'&&p.stay?[score(p.stay),rate(p.stay)||'Уточнить цену',p.stay.double?'Двуспальная кровать':!p.loc?'Без точки':p.id==='kok'?'Две отдельные кровати':''].filter(Boolean).join('<br>'):!p.loc&&tab!=='unpinned'?'Без точки · '+p.t:p.cost||p.t)+'</span></div>'+heart(p)+'</article>'
 }
 function render(fit=false,keep=false){
  let y=results.scrollTop;
@@ -6889,7 +6917,7 @@ function openPlace(p,fromGroup=false,following=false){
  const meta=[d?dayName(d)+(+d>=20?' 2026':' 2027')+' · '+p.time:'',p.cost].map((x,i)=>x?'<div>'+icon(i?'money':'date',17)+x+'</div>':'').join('');
  const near=p.loc?data.filter(t=>t!==p&&!connections.get(p.id).has(t.id)&&t.loc&&!t.approx&&(tab!=='adult'||t.adult)).map(t=>[t,distance(t.loc,p.loc)]).filter(t=>t[1]<2200).sort((a,b)=>a[1]-b[1]).slice(0,6):[];
  const dest=p.approx?p.n+' '+p.r+' Bangkok Thailand':p.loc?.join(',');
- detail.innerHTML=bar(p)+'<div id="art">'+scene(p,false,true)+'</div><div class="copy" style="--c:'+color+'"><div class="sub">'+icon(p.c,16)+name+(d?' · '+(p.status==='regular'?'По расписанию':p.status==='plan'?'Идея на вечер':p.status?'По афише':'Анонс организатора'):'')+'</div><h2>'+p.n+'</h2><div class="address">'+icon('walk',16)+p.r+'</div>'+
+ detail.innerHTML=bar(p)+'<div id="art">'+illustrations.get(p.id)+'</div><div class="copy" style="--c:'+color+'"><div class="sub">'+icon(p.c,16)+name+(d?' · '+(p.status==='regular'?'По расписанию':p.status==='plan'?'Идея на вечер':p.status?'По афише':'Анонс организатора'):'')+'</div><h2>'+p.n+'</h2><div class="address">'+icon('walk',16)+p.r+'</div>'+
  (p.id==='hyatt'?relations(p)+stayInfo(p):stayInfo(p)+relations(p))+(meta?'<div class="facts">'+meta+'</div>':'')+'<h3>'+p.t+'</h3><p>'+linkedText(p)+'</p>'+
  (p.status?'<p class="warn">'+notes[p.status]+'</p>':'')+(p.approx?'<p class="warn">Ориентир на карте. Сверь вход по адресу в описании или у площадки.</p>':!p.loc?'<p class="warn">Без точной метки на карте.</p>':'')+
  specialNote(p)+audienceNote(p)+reviewBlock(p)+(dest?'<div class="actions"><a target="_blank" rel="noopener noreferrer" href="'+escapeMarkup(p.placeMap||'https://www.google.com/maps/'+(p.approx?'search/?api=1&query=':'dir/?api=1&destination=')+encodeURIComponent(dest))+'">'+icon('arrow',17)+(p.placeMap?'Место в Google Maps':p.approx?'Искать по названию':'Маршрут')+' ↗</a><button id="zoom">'+icon('fit',17)+'На карте</button></div>':'')+
@@ -6975,6 +7003,13 @@ window.onhashchange=()=>{
  const p=bySlug(id);if(p)viaLink(p);else reset()
 };
 filters();render();
+// Keep the initial set alive through decoding even if a search replaces the rows.
+const previewReady = Promise.all($$('#results .pic').map(async image => {
+  if (image.decode) await image.decode();
+  else if (!image.complete) await new Promise((ok,fail) => { image.onload=ok; image.onerror=fail; });
+  if (!image.naturalWidth) throw new Error('Missing preview');
+})).then(images => images.length === data.length, () => false);
+
 const cityLabels=[
  ['СТАРЫЙ ГОРОД',13.751,100.495],['СИАМ',13.750,100.534],['СИЛОМ',13.724,100.531],['САТХОН',13.712,100.536],['НАНА',13.7465,100.555],['АСОК',13.732,100.561],['ЧАЙНАТАУН',13.743,100.510],['ТОНБУРИ',13.727,100.483],['ЛЮМПИНИ',13.734,100.543],['РАМА IX',13.7595,100.573],['ДУСИТ',13.774,100.515],['АРИ',13.779,100.544],['ЭККАМАЙ',13.728,100.588],['БАНГ РАК',13.731,100.521],['БАНГ НА',13.672,100.614],['ХУАЙКХВАНГ',13.776,100.581],['ОН НУТ',13.706,100.606],['ПХРАКХАНОНГ',13.716,100.595],['БАНГ КХЭ',13.709,100.409],['БАНГ СЫ',13.812,100.530],['ЧАТУЧАК',13.813,100.558],['ПАТХУМВАН',13.740,100.524],['ПХРОМ ПХОНГ',13.725,100.572]
 ];
@@ -7145,6 +7180,15 @@ function setup(){
  map.on('click',()=>{if(mobile.matches)goSheet('collapse')});
  function switchBase(){if(!tiles)return;map.removeLayer(tiles);map.removeLayer(standard);($('#online').checked?standard:tiles).addTo(map)}
  standard.on('tileerror',()=>{if(tiles&&$('#online').checked){$('#online').checked=false;switchBase();toast('Показана встроенная карта')}});
+ function syncConnection(){
+  if (!tiles) return;
+  const online = $('#online');
+  online.disabled = !navigator.onLine;
+  if (online.disabled && online.checked) { online.checked=false; switchBase(); }
+ }
+ window.addEventListener('offline',syncConnection);
+ window.addEventListener('online',syncConnection);
+ syncConnection();
  $('#online').onchange=switchBase;$('#showrail').onchange=()=>{rail=$('#showrail').checked;tiles?.redraw()};
  $('#lines').onchange=$('#borders').onchange=drawAreas;
  $('#plus').onclick=()=>map.zoomIn();$('#minus').onclick=()=>map.zoomOut();$('#reset').onclick=()=>frame(shown);
@@ -7169,7 +7213,103 @@ async function start(){
  }catch{toast('В этом браузере базовая карта требует интернета')}
  setup();
 }
-start();
+const guideAssetsReady = Promise.all([start(),previewReady])
+ .then(([,previews]) => !!geo && previews && illustrations.size === data.length,
+       error => {console.error(error);return false});
+
+(() => {
+ const status = $('#offlineStatus'), check = $('#checkUpdate'), banner = $('#newVersion');
+ if (location.protocol === 'file:') {
+   status.textContent = 'Открыта локальная копия. Для новой версии скачай файл заново.';
+   return;
+ }
+ if (!window.isSecureContext || !('serviceWorker' in navigator)) {
+   status.textContent = 'Автосохранение недоступно. Скачай HTML для поездки без сети.';
+   return;
+ }
+ const sw = navigator.serviceWorker;
+ const version = $('meta[name="guide-version"]').content;
+ const url = new URL('./sw.js', location.href).href;
+ let registration, busy = false, last = 0, saved = false, failed = false, available = false;
+ let dismissed, lastAnnounced;
+ function paint() {
+   $('#about').classList.toggle('cached', saved);
+   status.textContent = available ? 'Новая версия сохранена и готова к открытию.' :
+     saved ? 'Доступно офлайн · '+version.slice(0,8)+(failed?' · Обновление не проверено':'') :
+     failed ? 'Не удалось сохранить карту. Проверь сеть и свободное место.' : 'Сохраняем карту для поездки…';
+   check.textContent = available ? 'Обновить страницу' : busy ? 'Проверяем…' : 'Проверить обновления';
+   check.disabled = busy && !available;
+ }
+ function ask() {
+   if (sw.controller?.scriptURL === url) sw.controller.postMessage('bkk-offline-status');
+ }
+ sw.addEventListener('message', async event => {
+   const data = event.data;
+   if (event.source !== sw.controller || event.source?.scriptURL !== url || data?.type !== 'bkk-offline-status') return;
+   const complete = await guideAssetsReady;
+   if (event.source !== sw.controller) return;
+   if (!complete) {
+     $('#about').classList.remove('cached');
+     status.textContent = 'Не все иллюстрации или данные карты готовы. Попробуй перезагрузить страницу.';
+     return;
+   }
+   saved = data.ready;
+   if (!saved) failed = true;
+   available = saved && data.version !== version;
+   banner.dataset.version = data.version;
+   banner.hidden = !available || dismissed === data.version;
+   if (saved && !available && lastAnnounced !== version) {
+     lastAnnounced = version;
+     if (sessionMessage()) toast('Карта доступна офлайн');
+   }
+   paint();
+ });
+ function sessionMessage() {
+   try {
+     if (localStorage.getItem('bkk-offline') === version) return false;
+     localStorage.setItem('bkk-offline',version);
+     return true;
+   } catch { return true; }
+ }
+ sw.addEventListener('controllerchange', () => { failed = false; ask(); });
+ function watch(worker) {
+   if (!worker) return;
+   worker.addEventListener('statechange', () => {
+     if (worker.state === 'redundant' && worker !== sw.controller) { failed = true; paint(); }
+     if (worker.state === 'activated') ask();
+   });
+ }
+ async function refresh(force = false) {
+   if (busy || (!force && Date.now()-last < 3600000)) return;
+   last = Date.now();
+   busy = true;
+   failed = false;
+   paint();
+   ask();
+   try {
+     if (!registration) {
+       const initial = firstGuideInstall;
+       firstGuideInstall = null;
+       registration = await (initial || beginGuideInstall());
+       if (!registration) throw new Error('Guide registration unavailable');
+       registration.addEventListener('updatefound', () => watch(registration.installing));
+       watch(registration.installing);
+       if (!registration.installing && !registration.waiting) await registration.update();
+     } else await registration.update();
+   } catch { failed = true; }
+   finally { busy = false; ask(); paint(); }
+ }
+ check.hidden = false;
+ check.onclick = () => available ? location.reload() : refresh(true);
+ $('#openUpdate').onclick = () => location.reload();
+ $('#laterUpdate').onclick = () => { dismissed = banner.dataset.version; banner.hidden = true; };
+ window.addEventListener('online', () => refresh(true));
+ window.addEventListener('pageshow', event => { if (event.persisted) {ask();refresh();} });
+ document.addEventListener('visibilitychange', () => { if (!document.hidden) {ask();refresh();} });
+ setInterval(() => { if (!document.hidden) refresh(); }, 3600000);
+ refresh();
+})();
+
 </script>
 </body>
 </html>
