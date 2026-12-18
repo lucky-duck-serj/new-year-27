@@ -860,6 +860,43 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
 @media(max-height:700px) and (max-width:760px){main.big{--sheet:56%}#tools{gap:4px;bottom:30px}#tools button{height:32px;width:34px}#locate{display:none!important}#art{height:75px}}
 @media(max-width:360px){#clock{display:none}nav button{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+nav{gap:clamp(15px,2vw,31px)}nav button{white-space:nowrap}
+nav [data-tab=adult][aria-pressed=true],nav [data-tab=adult][aria-pressed=true] svg{color:#96265b}
+nav [data-tab=adult][aria-pressed=true]:after{background:#b43474}
+#scope-note{color:#56647b;font-size:13px;line-height:1.4;margin:4px 23px 6px}
+.kinds,.refs{display:flex;gap:7px;flex-wrap:wrap}
+.kinds{margin:16px 0 12px}.kinds button{background:#f9ecf4;color:#8b285a;border-radius:18px;padding:6px 12px;font-size:13px;font-weight:650}
+.verdict{display:grid;gap:8px;margin:12px 0}.verdict div{border-radius:10px;padding:11px 13px;font-size:14px;line-height:1.45;color:#273850;background:#edf7f3}.verdict div+div{background:#fff3e7}
+.verdict b{color:#14664c;display:block;margin-bottom:2px}.verdict div+div b{color:#9a491d}
+.review{border-left:3px solid #bdcbde;padding-left:13px;margin:17px 0 22px}
+.review p{font-size:14px;margin-bottom:10px}.refs a{font-size:13px;color:#115685;display:inline-flex;align-items:center;font-weight:600;padding:5px 0;min-height:30px;text-decoration:underline;text-underline-offset:3px}
+main.nomap{background:#f3f5f8;display:block;overflow:hidden}
+main.nomap #scene,main.nomap #grip{display:none}
+main.nomap aside{position:relative;display:block;width:min(970px,100%);height:100%;margin:auto;border-radius:0}
+.nomap #overview,.nomap #detail{height:100%}
+.nomap #detail{max-width:590px;margin:auto}
+.nomap #filters{padding:22px}.nomap .search{max-width:510px}
+.nomap #results{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start}
+.nomap .caption strong{font-size:23px}
+.nomap #scope-note{margin-bottom:14px}
+.nomap .empty{grid-column:1/-1}
+.nomap #art{height:150px}
+@media(min-width:761px) and (max-width:1120px){header{display:flex;justify-content:space-between;padding:0 15px}nav{gap:16px}nav button{font-size:14px;gap:5px}#clock{display:none}#home{font-size:21px}}
+@media(min-width:761px) and (max-width:869px){nav i{display:none}}
+@media(max-width:760px){
+ :root{--top:106px}header{padding-inline:12px}nav{height:56px;gap:0;align-items:stretch}
+ nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:0 2px;min-width:44px;font-size:12px}
+ nav button svg{width:19px;height:19px}#num:not(:empty){position:absolute;top:1px;right:4px}
+ #scope-note{margin:2px 16px 6px;font-size:12px}
+ .nomap #results{display:block}.nomap #filters{padding:15px 15px 11px}.nomap .caption strong{font-size:20px}
+ .nomap .detailbar{padding-top:9px}
+ .refs a{min-height:36px}
+}
+@media(max-width:370px){nav button{font-size:11px}header{padding-inline:7px}#clock{display:none}}
+@media(max-width:760px) and (max-height:750px){#scope-note{display:none}.nomap #scope-note{display:block}main.big{--sheet:72%}}
+.nomap #notice{position:absolute;left:50%;bottom:25px}
+@media(max-height:565px) and (max-width:760px){main.big{--sheet:86%}main.big #tools{display:none}}
+
 </style>
 </head>
 <body>
@@ -868,6 +905,8 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
 <nav aria-label="Разделы">
 <button data-tab="all"><i data-icon="map"></i>Карта</button>
 <button data-tab="events"><i data-icon="date"></i>Афиша</button>
+<button data-tab="adult" title="Ночные заведения и шоу"><i data-icon="night"></i>18+</button>
+<button data-tab="unpinned" title="События и места без точки на карте"><i data-icon="nopin"></i>Без точки</button>
 <button data-tab="fav"><i data-icon="heart"></i>Избранное <small id="num"></small></button>
 </nav>
 <div class="right"><time id="clock"></time><button id="about" aria-label="О путеводителе" title="О путеводителе"><i data-icon="info"></i></button></div>
@@ -884,6 +923,7 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
 </div>
 <div id="layerbox" popover>
 <strong>Слои карты</strong>
+<label><input type="checkbox" id="onlyNight">Только места из «18+»</label>
 <label><input type="checkbox" id="showrail" checked>Станции BTS и MRT</label>
 <label><input type="checkbox" id="borders">Границы Банг Рака</label>
 <label><input type="checkbox" id="lines" checked>Выделенные улицы</label>
@@ -903,12 +943,13 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
 <strong>Фильтры</strong>
 <label><input id="free" type="checkbox">Есть бесплатный вход</label>
 <label><input id="official" type="checkbox">Только анонсы организаторов</label>
-<label><input id="screen" type="checkbox">В видимой области карты</label>
+<label id="screen-opt"><input id="screen" type="checkbox">В видимой области карты</label>
 <button id="clearAll">Сбросить фильтры</button>
 </div>
 <div id="chips"></div>
 </div>
 <div class="caption"><strong id="heading"></strong><span id="total" aria-live="polite"></span><button id="clear">Сбросить</button></div>
+<div id="scope-note" hidden></div>
 <div id="results" role="region" aria-label="Список мест и событий"></div>
 </div>
 <div id="detail" hidden></div>
@@ -918,6 +959,8 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
 <h2>Бангкок ’27</h2>
 <p>Афиша с 31 декабря 2026 по 3 января 2027. Время местное, UTC+7. События после полуночи относятся к дню начала вечеринки.</p>
 <p>Данные собраны 18 декабря 2026 года. Цены в батах указаны по афишам. Наличие билетов, сборы и условия входа проверяй у организаторов. Метки с подписью «Ориентир» показывают район поиска. Для закрытых событий без адреса доступна только карточка.</p>
+<p>«18+» объединяет бары, шоу, ночные улицы и клубы для пар. Возрастные условия устанавливает площадка. Вкладка «Без точки» собирает карточки без координат, в том числе закрытые встречи. Приблизительные места остаются на карте как ориентиры.</p>
+<p>Плюсы и минусы — краткие выводы из описаний и обзоров. Впечатления гостей относятся к площадкам и предыдущим вечерам. Новогодние события отмечены отдельно. Иллюстрации условные.</p>
 <p>На карте видны группы соседних мест. Нажми на цифру, чтобы увидеть список. Избранное хранится в этом браузере. Геолокация включается только по нажатию. Для поездки без интернета сохрани HTML и открой его в браузере.</p>
 <div class="actions"><a href="./bangkok-27.png" target="_blank">Карта для телефона ↗</a><a href="./index.html" download="Bangkok-27.html" id="savefile">Скачать HTML ↓</a></div>
 <p class="credits">Геоданные © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>, <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL 1.0</a>. Выгрузка <a href="https://download.bbbike.org/osm/bbbike/Bangkok/" target="_blank" rel="noopener">BBBike</a> от 13.12.2026. <a href="https://leafletjs.com/" target="_blank" rel="noopener">Leaflet 1.9.4</a>. Иллюстрации условные.</p>
@@ -1255,7 +1298,7 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
  },
  {
   "id": "rouge",
-  "n": "Madame Rouge",
+  "n": "Madame Rouge · Park Hyatt",
   "c": "bar",
   "loc": [
    13.7439,
@@ -1263,7 +1306,7 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   ],
   "r": "Park Hyatt · BTS Phloen Chit",
   "t": "Бурлеск и живая музыка",
-  "desc": "В Penthouse на новогоднюю ночь анонсированы три выхода Madame Rouge с 21:30 и вокал Tabatha Fher. Ужин в Grill и вечеринка с диджеями на крыше идут по разным программам. При бронировании уточни зал с шоу.",
+  "desc": "31 декабря в Penthouse Cocktail Bar на 35-м этаже выступает труппа Madame Rouge. В программе живая музыка и DJ Sakina. Время указано для вечерней посадки. Минимальный заказ за стойкой — 3 500++ ฿, за столом — 4 500++ ฿ на человека. Точное время выходов артистов уточни у бара.",
   "links": [
    [
     "Меню и программа",
@@ -1275,8 +1318,22 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
    ]
   ],
   "day": "31",
-  "time": "с 21:30",
-  "cost": ""
+  "time": "21:00–02:00",
+  "cost": "от 3 500++ ฿ с человека",
+  "adult": [
+   "show"
+  ],
+  "review": {
+   "plus": "Театральный бурлеск и живая музыка в одном зале.",
+   "minus": "Высокий минимум на человека, сервис и налоги сверху. На крыше другая программа.",
+   "text": "В интервью Time Out артисты рассказывают, как строят номера вокруг персонажей, юмора и импровизации. Обзор помогает понять стиль труппы. Состав новогодней программы смотри у Hyatt.",
+   "links": [
+    [
+     "Интервью · Time Out",
+     "https://www.timeout.com/bangkok/nightlife/madame-rouge-and-the-power-of-being-unapologetically-yourself"
+    ]
+   ]
+  }
  },
  {
   "id": "pimp",
@@ -1297,7 +1354,21 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   ],
   "day": "31",
   "time": "с 20:00",
-  "cost": "мин. заказ 3 000 ฿"
+  "cost": "мин. заказ 3 000 ฿",
+  "adult": [
+   "show"
+  ],
+  "review": {
+   "plus": "Концерт, шоу, диджей и буфет на одной площадке.",
+   "minus": "Далеко от Nana и Silom. Кроме минимального заказа возможны отдельные расходы.",
+   "text": "На Wanderlog особенно выделяют живой вокал и смену артистов. По расходам мнения расходятся. Для сравнения цен смотри новогодние условия самого клуба.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/4438937/the-pimp-club-bangkok"
+    ]
+   ]
+  }
  },
  {
   "id": "mask",
@@ -1315,11 +1386,164 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
    [
     "Клуб",
     "https://sinfulhouse.com/"
+   ],
+   [
+    "Правила участия",
+    "https://sinfulhouse.com/house-rules/"
    ]
   ],
   "day": "31",
   "time": "21:00–04:00",
-  "cost": "Для участников"
+  "cost": "Для участников",
+  "adult": [
+   "pair"
+  ],
+  "review": {
+   "plus": "Маскарад с дресс-кодом и предварительной регистрацией.",
+   "minus": "Без входа в аккаунт нельзя проверить цену и право на билет. Публичной точки встречи нет.",
+   "text": "В октябрьском обсуждении один участник описывает очень разный опыт в разные вечера. Этого мало для общей оценки. Отзыв относится к клубу, новогодний маскарад ещё не состоялся.",
+   "links": [
+    [
+     "Обсуждение · Reddit, октябрь 2026",
+     "https://www.reddit.com/r/Bangkok/comments/1x2i1vf/sinfull_house_bkk/"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "caliente",
+  "n": "Cabaret Caliente · Havana Social",
+  "loc": [
+   13.74553,
+   100.55587
+  ],
+  "r": "Sukhumvit 11 · Havana Social",
+  "t": "Новогоднее латинское кабаре",
+  "desc": "За дверью в виде телефонной будки — артисты кабаре, латинские танцы и DJ FVKI. На странице продажи указан ранний билет с одним напитком. Вход с 20 лет по документу. Проверь оставшиеся категории билетов.",
+  "c": "bar",
+  "links": [
+   [
+    "Анонс и условия",
+    "https://www.highlight.in.th/product/new-years-eve-2027-cabaret-caliente/"
+   ],
+   [
+    "Бар",
+    "https://havanasocialbkk.com/"
+   ]
+  ],
+  "day": "31",
+  "time": "с 18:00",
+  "cost": "ранний билет 800 ฿",
+  "adult": [
+   "show"
+  ],
+  "review": {
+   "plus": "Можно остаться танцевать после выступлений и встретить полночь здесь же.",
+   "minus": "В популярные вечера свободных мест мало. Билет на вход и стол продаются отдельно.",
+   "text": "В отзывах о Havana Social хвалят оформление, латиноамериканскую музыку и работу диджеев. Это впечатления от самого бара. О новогоднем шоу пока есть только анонс.",
+   "links": [
+    [
+     "Отзывы о баре · Wanderlog",
+     "https://wanderlog.com/place/details/418274/havana-social"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "white",
+  "n": "The Club Khaosan · White Out",
+  "loc": [
+   13.759237,
+   100.496796
+  ],
+  "r": "123 Khao San Road",
+  "t": "Танцпол на Каосан",
+  "desc": "В программе новогодней ночи заявлены хаус и тех-хаус. Заходи со стороны Khao San Road. Условия входа и дресс-код уточни по актуальному анонсу.",
+  "c": "music",
+  "links": [
+   [
+    "Афиша · BKK Vibe",
+    "https://bkkvibe.com/events/new-years-eve-countdown-white-out-2026-12-31/"
+   ],
+   [
+    "Анонс · WhereTo.Party",
+    "https://whereto.party/events/new-years-eve-countdown-white-out"
+   ]
+  ],
+  "day": "31",
+  "time": "с 21:00",
+  "status": "listing"
+ },
+ {
+  "id": "sanay",
+  "n": "Sanay Rooftop Bar",
+  "loc": [
+   13.7605,
+   100.4976
+  ],
+  "r": "Gravitique Khaosan · 19 Thanon Tani",
+  "t": "Ужин над Старым городом",
+  "desc": "На шестом этаже отеля предлагают международный буфет, бокал игристого, диджея и розыгрыш призов. Требуется полная предоплата. Скидка до 30 ноября закончилась. На карте ориентир в квартале Каосан.",
+  "c": "bar",
+  "links": [
+   [
+    "Бронирование и меню",
+    "https://thegravitiquehotel.com/new-year-eve-bangkok-2027/"
+   ]
+  ],
+  "approx": true,
+  "day": "31",
+  "time": "Вечер",
+  "cost": "обычная цена 3 990 ฿"
+ },
+ {
+  "id": "raj",
+  "n": "Rajadamnern · Petchyindee",
+  "loc": [
+   13.760984,
+   100.508774
+  ],
+  "r": "Старый город · Ratchadamnoen Nok",
+  "t": "Турнир по муай-тай",
+  "desc": "Бои на стадионе до 21:30. После турнира до полуночи остаётся два с половиной часа. Из ближайших вечерних вариантов — Khao San Road или крыша Sanay. Заложи время на выход и проезд.",
+  "c": "walk",
+  "links": [
+   [
+    "Билеты на 31 декабря",
+    "https://www.ticketmelon.com/raj/petchyindee-31dec26"
+   ],
+   [
+    "Стадион",
+    "https://rajadamnern.com/"
+   ]
+  ],
+  "day": "31",
+  "time": "18:00–21:30"
+ },
+ {
+  "id": "oh",
+  "n": "OH Bangkok · NYE Pub Crawl",
+  "loc": [
+   13.762894,
+   100.501608
+  ],
+  "r": "107 Samsen Soi 4 · OH Bangkok Hostel",
+  "t": "По барам в компании",
+  "desc": "В афише указан сбор в хостеле в 21:30, затем группа отправляется на Khao San Road. Сверь наличие мест и условия для тех, кто не живёт в хостеле.",
+  "c": "bar",
+  "links": [
+   [
+    "Анонс встречи",
+    "https://happeningnext.com/event/nye-2026-pub-crawl-at-oh-bangkok-hostel-eid3a0eglas3t"
+   ],
+   [
+    "Контакты хостела",
+    "https://www.ohhostels.com/"
+   ]
+  ],
+  "day": "31",
+  "time": "21:30",
+  "status": "listing"
  },
  {
   "id": "dog",
@@ -1378,12 +1602,30 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
    [
     "Программа ресторана",
     "https://aesopsbangkok.com/whats-on/dinner-meets-spectacle"
+   ],
+   [
+    "Обзор постановки · BK Magazine",
+    "https://www.bkmagazine.com/arts-culture/the-gods-must-be-horny-olympus-puts-on-a-divine-bangkok-spectacle-every-week/"
    ]
   ],
   "day": "2",
   "time": "Вечер",
   "cost": "",
-  "status": "regular"
+  "status": "regular",
+  "adult": [
+   "show"
+  ],
+  "review": {
+   "plus": "Ужин и выступления проходят в одном пространстве.",
+   "minus": "Громкая музыка, программа на конкретную субботу требует подтверждения.",
+   "text": "Time Out описывает ужин с участием публики, танцами и разбиванием тарелок. По формату это шумный ресторан с шоу. Состав номеров зависит от вечера.",
+   "links": [
+    [
+     "Обзор · Time Out",
+     "https://www.timeout.com/bangkok/nightlife/best-entertainment-dining-venue"
+    ]
+   ]
+  }
  },
  {
   "id": "dem",
@@ -1395,16 +1637,38 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   ],
   "r": "Phrom Phong · Sukhumvit 33",
   "t": "Тематический вечер для пар",
-  "desc": "Клуб указывает следующую встречу пар на субботу 2 января. Адрес 9/22 Sukhumvit Soi 33. На странице собраны сразу несколько форматов, условия для пар смотри в блоке Couples Night.",
+  "desc": "Клуб указывает следующую встречу пар на субботу 2 января. Адрес 9/22 Sukhumvit Soi 33. На странице собраны сразу несколько форматов, условия для пар смотри в блоке Couples Night. По условиям Couples Night для партнёрши заявлены бесплатный вход и первый напиток.",
   "links": [
    [
     "Календарь клуба",
     "https://demoniabangkok.com/parties-and-events"
+   ],
+   [
+    "Адрес и вход",
+    "https://demoniabangkok.com/contact-and-location"
    ]
   ],
   "day": "2",
   "time": "Вечер",
-  "cost": ""
+  "cost": "",
+  "adult": [
+   "pair"
+  ],
+  "review": {
+   "plus": "Есть отдельный вечер для пар и опубликованные условия входа.",
+   "minus": "Отдельные сессии и дополнительные напитки могут заметно увеличить счёт.",
+   "text": "В отзывах о фетиш-клубе хвалят внимательность к личным границам и отношение к новичкам. Часть гостей осталась недовольна доплатами. Согласуйте формат, время и итоговую цену заранее.",
+   "links": [
+    [
+     "Отзывы · Best of Thailand",
+     "https://bestofthailand.org/place/demonia-fetish-and-bdsm-club-sukhumvit-33-bangkok-open-5-30pm-late-7ce9a8"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Demonia%20Fetish%20and%20BDSM%20Club%20Sukhumvit%2033%2C%20Bangkok%20%28Open%205.30pm%20-%20Late%29%20Bangkok&query_place_id=ChIJefUDwf2e4jARC4Q3W9FI9LY"
+    ]
+   ]
+  }
  },
  {
   "id": "havana",
@@ -1450,8 +1714,47 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
    ]
   ],
   "day": "3",
-  "time": "с 19:00",
+  "time": "шоу с 21:30",
   "cost": "обычно 460 ฿",
+  "status": "regular",
+  "adult": [
+   "drag"
+  ],
+  "review": {
+   "plus": "Небольшая дистанция до сцены, несколько выходов за вечер.",
+   "minus": "Из дальнего ряда хуже видно. На специальные вечера тариф меняется.",
+   "text": "Авторам обзора особенно запомнились шутки и разговоры артистов с залом между номерами. Зрители приходят и за дрэг-шоу, и за общением.",
+   "links": [
+    [
+     "Личный обзор · Matthieu & Sébastien",
+     "https://matthieuandsebastien.com/en/recommendations/the-stranger-bar-the-house-of-the-drag-queens/"
+    ],
+    [
+     "Отзывы · Tripadvisor",
+     "https://www.tripadvisor.com/Attraction_Review-g293916-d4742929-Reviews-The_Stranger_Bar-Bangkok.html"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "mad",
+  "n": "Mad Monkey · Pub Crawl",
+  "loc": [
+   13.763321,
+   100.497033
+  ],
+  "r": "Phra Athit · Mad Monkey Bangkok",
+  "t": "Воскресный маршрут по барам",
+  "desc": "В регулярной программе сбор в 20:00 в баре хостела, выход на Каосан около 22:30. Указаны среда и воскресенье. На 3 января отдельно уточни, будет ли сбор после праздников.",
+  "c": "bar",
+  "links": [
+   [
+    "Условия и регистрация",
+    "https://madmonkeyhostels.com/tours-events/khao-sarn-pub-crawl"
+   ]
+  ],
+  "day": "3",
+  "time": "с 20:00",
   "status": "regular"
  },
  {
@@ -1654,7 +1957,22 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "time": "",
   "cost": "",
   "status": "",
-  "feature": 3
+  "feature": 3,
+  "adult": [
+   "street",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Можно пройти по рынку и осмотреть входы за одну прогулку.",
+   "minus": "Зазывалы предлагают шоу без ясных условий оплаты.",
+   "text": "Отзывы о рынке неоднозначные. Одним нравится сочетание сувениров и неона, другие жалуются на навязчивые приглашения и неожиданный счёт в барах наверху. Сначала попроси меню и полную цену входа.",
+   "links": [
+    [
+     "Отзывы о районе · Tripadvisor",
+     "https://www.tripadvisor.com/Attraction_Review-g293916-d447439-Reviews-Patpong_Night_Market-Bangkok.html"
+    ]
+   ]
+  }
  },
  {
   "id": "pat2",
@@ -1677,7 +1995,22 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "time": "",
   "cost": "",
   "status": "",
-  "feature": 4
+  "feature": 4,
+  "adult": [
+   "street",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Pink Panther и Bada Bing расположены на одной улице.",
+   "minus": "За программой и условиями входа придётся следить отдельно у каждой двери.",
+   "text": "В обзоре Pink Panther отдельно разбирают смену форматов в течение вечера. Для сравнения пройди от входа в Bada Bing к северному концу улицы.",
+   "links": [
+    [
+     "Обзор Pink Panther · Yorutabi",
+     "https://yorutabi-bangkok.com/en/shops/phat-phong/gogo/pink-panther"
+    ]
+   ]
+  }
  },
  {
   "id": "soi2",
@@ -1700,7 +2033,22 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "time": "",
   "cost": "",
   "status": "",
-  "feature": 5
+  "feature": 5,
+  "adult": [
+   "street",
+   "drag"
+  ],
+  "review": {
+   "plus": "Танцполы рядом с BTS Sala Daeng.",
+   "minus": "В популярных клубах под утро становится тесно.",
+   "text": "Гид по DJ Station описывает переход от дрэг-шоу к танцам на нескольких этажах. Самый плотный поток посетителей приходится на позднюю ночь.",
+   "links": [
+    [
+     "Гид по DJ Station · The Gay Atlas",
+     "https://thegayatlas.com/en/locations/dj-station-en/"
+    ]
+   ]
+  }
  },
  {
   "id": "soi4",
@@ -1727,7 +2075,22 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "time": "",
   "cost": "",
   "status": "",
-  "feature": 6
+  "feature": 6,
+  "adult": [
+   "street",
+   "drag"
+  ],
+  "review": {
+   "plus": "Можно начать на открытой террасе и пешком дойти до сцены.",
+   "minus": "За столиком на улице слышно сразу несколько баров.",
+   "text": "The Gay Passport описывает две стороны переулка с барами друг напротив друга. Здесь удобнее наблюдать за улицей и знакомиться, а за танцами обычно идут на Soi 2.",
+   "links": [
+    [
+     "Обзор улицы · The Gay Passport",
+     "https://thegaypassport.com/venue/silom-soi-4/"
+    ]
+   ]
+  }
  },
  {
   "id": "silomrd",
@@ -1870,13 +2233,33 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
    [
     "Схема и правила",
     "https://partythailand.com/bangkok/nana-plaza"
+   ],
+   [
+    "Карта баров с форума",
+    "https://ladyboy.reviews/forum/the-total-thailand-scene/bangkok-bar-ladyboy-scene/998405-map-of-bangkok-ladyboy-bars"
    ]
   ],
   "day": "",
   "time": "",
   "cost": "",
   "status": "",
-  "feature": 15
+  "feature": 15,
+  "adult": [
+   "street",
+   "gogo",
+   "lb"
+  ],
+  "review": {
+   "plus": "Несколько этажей вокруг одного двора, между клубами можно переходить пешком.",
+   "minus": "На входе бывают очереди и проверка документов. Внутри нельзя фотографировать.",
+   "text": "Гости описывают комплекс как удобное место для сравнения баров за один вечер. Частые замечания касаются громкости и разницы цен между заведениями.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/114685/%E3%83%8A%E3%83%BC%E3%83%8A%E3%83%BC-%E3%83%97%E3%83%A9%E3%82%B6"
+    ]
+   ]
+  }
  },
  {
   "id": "bill",
@@ -1898,7 +2281,30 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "Nana Plaza",
     "https://partythailand.com/bangkok/nana-plaza"
    ]
-  ]
+  ],
+  "adult": [
+   "gogo",
+   "show"
+  ],
+  "review": {
+   "plus": "Большая вращающаяся сцена, свет и хореография.",
+   "minus": "В часы пик сложно выбрать место с хорошим обзором.",
+   "text": "В обсуждении посетители хвалят вращающуюся сцену, но один участник счёл атмосферу скучнее, чем в соседних барах. Для постановки я бы начал здесь, а за местом ближе к сцене спустился в Rainbow 5.",
+   "links": [
+    [
+     "Сравнение посетителей · Reddit",
+     "https://www.reddit.com/r/Pattaya/comments/1iysflm/gogo_suggestions_in_bangkok_nana/"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Billboard%20Bangkok%20Go-Go%20Bar%20Nana%20Plaza%20Bangkok&query_place_id=ChIJe-gZtOSe4jARFnwYGvI2c6U"
+    ],
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/795554"
+    ]
+   ]
+  }
  },
  {
   "id": "rain5",
@@ -1913,10 +2319,28 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "desc": "Находится рядом с Rainbow 4. Можно сидеть у сцены, выбрать диваны выше или встать у высоких столиков. Состав участников и программа меняются от вечера к вечеру.",
   "links": [
    [
-    "Описание заведения",
-    "https://yorutabi-bangkok.com/en/shops/nana-plaza/gogo/rainbow5"
+    "Поиск в Google Maps",
+    "https://www.google.com/maps/search/?api=1&query=Rainbow%205%20Bangkok%20Nana%20Plaza%20%C2%B7%202-%D0%B9%20%D1%8D%D1%82%D0%B0%D0%B6"
    ]
-  ]
+  ],
+  "adult": [
+   "gogo"
+  ],
+  "review": {
+   "plus": "Две Г-образные сцены и несколько вариантов посадки.",
+   "minus": "Меньше акцента на общем сценическом шоу, чем в Billboard.",
+   "text": "Автор Yorutabi предпочёл состав Rainbow 4, но отметил выбор мест в пятом зале. Свежего единодушного мнения гостей о том, в каком зале лучше состав, нет.",
+   "links": [
+    [
+     "Обзор · Yorutabi, сентябрь 2026",
+     "https://yorutabi-bangkok.com/en/shops/nana-plaza/gogo/rainbow5"
+    ],
+    [
+     "Мнения о двух Rainbow · Reddit",
+     "https://www.reddit.com/r/Pattaya/comments/1iysflm/gogo_suggestions_in_bangkok_nana/"
+    ]
+   ]
+  }
  },
  {
   "id": "rain4",
@@ -1934,7 +2358,29 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "Описание заведения",
     "https://yorutabi-bangkok.com/en/shops/nana-plaza/gogo/rainbow4"
    ]
-  ]
+  ],
+  "adult": [
+   "gogo"
+  ],
+  "review": {
+   "plus": "Просторный зал, много выступающих на сцене.",
+   "minus": "Есть жалобы на давление при заказе напитков.",
+   "text": "Yorutabi выделяет размер зала и состав. В обсуждении на Reddit встречаются и прямые рекомендации пропустить оба Rainbow. Оценка внешности артисток субъективна и меняется со сменой.",
+   "links": [
+    [
+     "Обзор · Yorutabi, сентябрь 2026",
+     "https://yorutabi-bangkok.com/shops/nana-plaza/gogo/rainbow4"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Rainbow%204%20Bangkok&query_place_id=ChIJw5dma-ee4jARf_TnbiQJUpk"
+    ],
+    [
+     "Мнения о двух Rainbow · Reddit",
+     "https://www.reddit.com/r/Pattaya/comments/1iysflm/gogo_suggestions_in_bangkok_nana/"
+    ]
+   ]
+  }
  },
  {
   "id": "angel",
@@ -1949,6 +2395,10 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "desc": "Сюда идут ради костюмированных номеров. Перед визитом проверь время начала шоу. Самостоятельную афишу на новогоднюю ночь подтвердить не удалось.",
   "links": [
    [
+    "Афиша клуба",
+    "https://linktr.ee/angelwitchbangkok"
+   ],
+   [
     "Обзор шоу",
     "https://bangkoknightlife.com/angelwitch/"
    ],
@@ -1956,7 +2406,26 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "Nana Plaza",
     "https://partythailand.com/bangkok/nana-plaza"
    ]
-  ]
+  ],
+  "adult": [
+   "show",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Костюмы, рок-музыка и сюжетные номера.",
+   "minus": "Полноценные постановки идут с перерывами.",
+   "text": "В обзоре Yorutabi выделяют уверенную работу артисток и необычный для Nana рок-саундтрек. В обсуждении посетителей Angelwitch тоже хвалят за атмосферу.",
+   "links": [
+    [
+     "Обзор · Yorutabi, сентябрь 2026",
+     "https://yorutabi-bangkok.com/en/shops/nana-plaza/gogo/angelwitch"
+    ],
+    [
+     "Сравнение клубов · Reddit",
+     "https://www.reddit.com/r/Pattaya/comments/1iysflm/gogo_suggestions_in_bangkok_nana/"
+    ]
+   ]
+  }
  },
  {
   "id": "butter",
@@ -1974,7 +2443,22 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "Адрес и часы",
     "https://butterfliesbangkok.com/contact-butterflies-bangkok/"
    ]
-  ]
+  ],
+  "adult": [
+   "gogo",
+   "show"
+  ],
+  "review": {
+   "plus": "Диджеи и несколько зон для просмотра шоу.",
+   "minus": "Музыка мешает разговору. Впечатление зависит от места в зале.",
+   "text": "Посетители на Wanderlog отмечают клубный свет, удобную посадку и номера у джакузи. По впечатлениям гостей этот вариант ближе к ночному клубу, чем Rainbow.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/5331208/butterflies-go-go-bar"
+    ]
+   ]
+  }
  },
  {
   "id": "cow",
@@ -1997,7 +2481,27 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "time": "",
   "cost": "",
   "status": "",
-  "feature": 14
+  "feature": 14,
+  "adult": [
+   "street",
+   "gogo",
+   "lb"
+  ],
+  "review": {
+   "plus": "От BTS Asok можно пройти всю улицу до Soi 23.",
+   "minus": "На входах активно приглашают внутрь. Условия заказа различаются.",
+   "text": "В сентябрьском отчёте гость описывает очень разные вечера в пределах одной улицы. В Tilac было пустовато, у Shark ему не понравились условия заказа, а в Suzie Wong запомнились трюки.",
+   "links": [
+    [
+     "Личный отчёт · Reddit, сентябрь 2026",
+     "https://www.reddit.com/r/Pattaya/comments/1wewisb/soi_cowboy_is_disappointing/"
+    ],
+    [
+     "Отзывы об улице · Tripadvisor",
+     "https://www.tripadvisor.com/Attraction_Review-g293916-d2492791-Reviews-Soi_Cowboy-Bangkok.html"
+    ]
+   ]
+  }
  },
  {
   "id": "soi11",
@@ -2042,7 +2546,25 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "Адрес и часы",
     "https://swanpass.com/listing/check-in-bar-bangkok"
    ]
-  ]
+  ],
+  "adult": [
+   "lb"
+  ],
+  "review": {
+   "plus": "Спокойный формат и бильярд недалеко от BTS Nana.",
+   "minus": "Небольшой зал. В отзывах расходятся оценки внимания персонала.",
+   "text": "В сводке отзывов чаще всего хвалят дружелюбный подход без настойчивых просьб купить напиток. Есть отзывы о менее внимательном обслуживании после переезда.",
+   "links": [
+    [
+     "Отзывы · Best of Thailand",
+     "https://bestofthailand.org/place/check-in-bar-sukhumvit-soi-10-e53a39"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Check%20In%20Bar%2C%20Sukhumvit%20soi%2010%20Bangkok&query_place_id=ChIJn16PWOGe4jARhO2745DkyfE"
+    ]
+   ]
+  }
  },
  {
   "id": "check11",
@@ -2058,10 +2580,28 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
   "desc": "Вторая точка в районе Nana. Внутри есть стол для бильярда. По соседству ищи Cindy’s Secrets. Для такси укажи в названии число 11, чтобы не уехать на Soi 10.",
   "links": [
    [
-    "Карточка бара",
-    "https://restaurantguru.com/Check-In-11-Bangkok"
+    "Поиск в Google Maps",
+    "https://www.google.com/maps/search/?api=1&query=Check%20In%2011%20Bangkok%20Nana%20%C2%B7%2026/1%20Sukhumvit%20Soi%2011"
    ]
-  ]
+  ],
+  "adult": [
+   "lb"
+  ],
+  "review": {
+   "plus": "Бильярд и разговоры в более камерной обстановке.",
+   "minus": "Если хочется сценических номеров, лучше идти в Nana Plaza.",
+   "text": "На Restaurant Guru гости отмечают приветливый персонал, интерьер и хороший стол для пула. Судя по описаниям, сюда возвращаются ради общения.",
+   "links": [
+    [
+     "Отзывы · Restaurant Guru",
+     "https://restaurantguru.com/Check-In-11-Bangkok"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Check%20In%2011%20Bangkok&query_place_id=ChIJAXbPVACf4jARJ8FOmADrgYA"
+    ]
+   ]
+  }
  },
  {
   "id": "cindy",
@@ -2080,7 +2620,25 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "Фото и отзывы",
     "https://restaurantguru.com/Cindys-Secrets-at-Sukhumvit-Soi-11-Bangkok"
    ]
-  ]
+  ],
+  "adult": [
+   "lb"
+  ],
+  "review": {
+   "plus": "Небольшой зал рядом с Check In 11, легко сравнить оба места.",
+   "minus": "Публичных подробных отзывов мало.",
+   "text": "Гости описывают камерную обстановку. На профильном форуме встречается и недовольство итоговой суммой за вечер. Единичный рассказ не даёт надёжного ориентира по цене.",
+   "links": [
+    [
+     "Обсуждение · Ladyboy Reviews",
+     "https://ladyboy.reviews/forum/the-total-thailand-scene/bangkok-bar-ladyboy-scene/974124-cindy-s-secrets-bar-soi-11/page4"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Cindy%E2%80%99s%20Secrets%20Bar%20Sukhumvit%2011%20Bangkok&query_place_id=ChIJXxaBMgCf4jARSTf5ryg4UjI"
+    ]
+   ]
+  }
  },
  {
   "id": "why",
@@ -2099,7 +2657,21 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "Адрес и формат",
     "https://swanpass.com/listing/why-not-bar-bangkok"
    ]
-  ]
+  ],
+  "adult": [
+   "lb"
+  ],
+  "review": {
+   "plus": "Два стола для пула и непринуждённое начало вечера.",
+   "minus": "Есть жалобы на навязчивые предложения напитков и расхождения в счёте.",
+   "text": "Часть посетителей хвалит приветливый персонал и цены на пиво, другие описывают неприятный опыт с дополнительными заказами. Удобнее рассчитываться по раундам.",
+   "links": [
+    [
+     "Отзывы · Best of Thailand",
+     "https://bestofthailand.org/place/why-not-bar-620d8b"
+    ]
+   ]
+  }
  },
  {
   "id": "onsen",
@@ -2699,6 +3271,952 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
     "https://www.traveloka.com/en-th/hotel/thailand/the-breton-hotel-1000000533231"
    ]
   ]
+ },
+ {
+  "id": "obsession",
+  "n": "Obsession",
+  "loc": [
+   13.7414,
+   100.55333
+  ],
+  "r": "Nana Plaza · 1-й этаж",
+  "t": "Go-go с транс-артистками",
+  "desc": "От общего входа иди вглубь первого этажа. Сцена в центре, места для зрителей с трёх сторон.",
+  "c": "night",
+  "links": [
+   [
+    "Описание зала",
+    "https://yorutabi-bangkok.com/en/shops/nana-plaza/gogo/obsession"
+   ]
+  ],
+  "adult": [
+   "lb",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Со многих мест хорошо видно сцену.",
+   "minus": "Для разговора удобнее бар с бильярдом.",
+   "text": "Посетитель в ноябре описал спокойный зал около 21:00 и меньше танцующих на сцене, чем он помнил по прежним визитам. Состав вечера ему понравился. Это один рассказ о конкретной смене.",
+   "links": [
+    [
+     "Отчёт · Ladyboy Reviews, ноябрь 2026",
+     "https://ladyboy.reviews/forum/the-total-thailand-scene/bangkok-bar-ladyboy-scene/971046-obsession-nana-plaza/page2"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "b52",
+  "n": "B52",
+  "loc": [
+   13.7414,
+   100.55333
+  ],
+  "r": "Nana Plaza · 2-й этаж",
+  "t": "Go-go с транс-артистками",
+  "desc": "На форуме бар обсуждают отдельно от Obsession. Метка ведёт к общему входу в Nana Plaza. Уточни условия и стоимость напитков по меню перед заказом.",
+  "c": "night",
+  "links": [
+   [
+    "Обсуждение B52",
+    "https://ladyboy.reviews/forum/the-total-thailand-scene/bangkok-bar-ladyboy-scene/982144-b52-bar-nana-plaza"
+   ]
+  ],
+  "adult": [
+   "lb",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Можно зайти после Obsession в том же комплексе.",
+   "minus": "Мало подробных отзывов о самом шоу.",
+   "text": "В ноябрьском отчёте гость описывает поток небольших компаний и короткие визиты за одним напитком. В отдельной ветке о B52 другие участники советуют заглянуть. Это впечатления отдельных посетителей.",
+   "links": [
+    [
+     "Отчёт о визите · ноябрь 2026",
+     "https://ladyboy.reviews/forum/the-total-thailand-scene/bangkok-bar-ladyboy-scene/995278-nana-plaza-bangkok"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "spanky",
+  "n": "Spanky’s",
+  "loc": [
+   13.7414,
+   100.55333
+  ],
+  "r": "Nana Plaza · 2-й этаж",
+  "t": "Шоу с участием зала",
+  "desc": "В клубе чередуются танцы и игровые сценические номера. Если хочешь просто смотреть, обозначь это заранее. На сайте есть меню напитков.",
+  "c": "night",
+  "links": [
+   [
+    "Сайт и меню",
+    "https://spankysbkk.com/en"
+   ]
+  ],
+  "adult": [
+   "gogo",
+   "show"
+  ],
+  "review": {
+   "plus": "Энергичные выступления и много контакта с публикой.",
+   "minus": "Некоторым посетителям предлагали чаще повторять заказ.",
+   "text": "Одни гости хвалят юмор и отсутствие давления, другие пишут о просьбах взять следующий напиток или освободить место. Для тихого вечера формат вряд ли подойдёт.",
+   "links": [
+    [
+     "Обсуждение гостей · Reddit",
+     "https://www.reddit.com/r/Pattaya/comments/1iysflm/gogo_suggestions_in_bangkok_nana/"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Spanky%27s%20Bangkok&query_place_id=ChIJNeHJbuee4jAR_r1Rbf8fTl8"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "soi4n",
+  "n": "Sukhumvit Soi 4",
+  "loc": [
+   13.7414,
+   100.55333
+  ],
+  "r": "Nana · вход в переулок",
+  "t": "От входа в Nana Plaza к Why Not",
+  "desc": "Soi 4 начинается у Sukhumvit Road. Рядом с началом улицы расположен вход в Nana Plaza. Дальше по переулку находятся бары с бильярдом. Одноимённая Soi 4 в Силоме находится в другом районе.",
+  "c": "night",
+  "links": [
+   [
+    "Гид по Nana Plaza",
+    "https://partythailand.com/bangkok/nana-plaza"
+   ]
+  ],
+  "approx": true,
+  "adult": [
+   "street",
+   "lb",
+   "gogo"
+  ],
+  "review": {
+   "plus": "В одной пешей зоне есть вечерние бары и большой комплекс шоу.",
+   "minus": "У входа в комплекс в пиковые часы может быть очередь.",
+   "text": "В ноябрьском отчёте посетитель описывает перемены у входа и проверку сумок. Старые фото баров на углу могут сбивать с толку.",
+   "links": [
+    [
+     "Форум · ноябрь 2026",
+     "https://ladyboy.reviews/forum/the-total-thailand-scene/bangkok-bar-ladyboy-scene/995278-nana-plaza-bangkok"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "peep",
+  "n": "The Peep by Dundee",
+  "loc": [
+   13.73696,
+   100.56217
+  ],
+  "r": "Asok · 4/9 Soi Cowboy",
+  "t": "Камерный бар на Soi Cowboy",
+  "desc": "В июле 2026 бар сменил владельца. По ноябрьской публикации Dave the Rave здесь теперь работают транс-артистки. На карте — ориентир на улице. Проверь вывеску перед входом.",
+  "c": "night",
+  "links": [
+   [
+    "О смене формата · ноябрь 2026",
+    "https://davetheravebangkok.com/soi-cowboy-turns-into-soi-ladyboy/"
+   ],
+   [
+    "О смене владельца",
+    "https://davetheravebangkok.com/peep-by-dundee-sold/"
+   ]
+  ],
+  "approx": true,
+  "adult": [
+   "lb",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Небольшой зал в пешей доступности от Asok.",
+   "minus": "Отзывы до июля относятся к прежнему владельцу.",
+   "text": "В старом обзоре ценили камерность, но сочли напитки дорогими. Из-за смены формата эти оценки и цены нельзя уверенно переносить на новый сезон.",
+   "links": [
+    [
+     "Архивный обзор · Thailand Inner Circle",
+     "https://www.thailandinnercircle.com/gogo-bar/the-peep/"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=THE%20PEEP%20BY%20DUNDEE%20Bangkok&query_place_id=ChIJd7a1JgCf4jARQEIB570rKiI"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "cockatoo",
+  "n": "Cockatoo",
+  "loc": [
+   13.736908,
+   100.562529
+  ],
+  "r": "Asok · Soi Cowboy",
+  "t": "Небольшой go-go бар с транс-артистками",
+  "desc": "На восточной части улицы ближе к выходу на Soi 23. Можно сравнить с The Peep и более крупным Obsession в Nana Plaza.",
+  "c": "night",
+  "links": [
+   [
+    "Гид по бару",
+    "https://swanpass.com/listing/cockatoo-ladyboy-bar-bangkok"
+   ]
+  ],
+  "adult": [
+   "lb",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Камернее, чем большой зал Obsession.",
+   "minus": "Меньше пространства и выбора мест в пиковые часы.",
+   "text": "Автор Thailand Inner Circle описывает дружелюбную атмосферу и внимательное обслуживание. Старые цены из обзора лучше сверить по меню.",
+   "links": [
+    [
+     "Обзор · Thailand Inner Circle",
+     "https://www.thailandinnercircle.com/gogo-bar/cockatoo-lb-bar/"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Cockatoo%20Ladyboy%20Bar%20Bangkok&query_place_id=ChIJnbjXF-Oe4jARTtmF45---H0"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "suzie",
+  "n": "Suzie Wong",
+  "loc": [
+   13.736917,
+   100.5623
+  ],
+  "r": "Asok · Soi Cowboy",
+  "t": "Эротическое шоу с трюками",
+  "desc": "На сцене чередуются go-go и эстрадные номера для взрослых, в том числе пинг-понг шоу. Уточни время следующего выхода, стоимость напитков и наличие отдельной платы за программу.",
+  "c": "night",
+  "links": [
+   [
+    "Обзор бара",
+    "https://rockitreports.com/review-suzie-wong-in-bangkok-thailand/"
+   ]
+  ],
+  "adult": [
+   "show",
+   "gogo"
+  ],
+  "review": {
+   "plus": "Заметно отличается от стандартных танцев на сцене.",
+   "minus": "Номера могут начаться позже заявленного времени.",
+   "text": "В сентябрьском отчёте гость особенно выделил трюки с шариками. В отзывах Wanderlog есть и замечания к ценам. Проверь, будет ли именно шоу в выбранный час.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/4176926/suzie-wong"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=SUZIE%20WONG%20Bangkok&query_place_id=ChIJQwKWPOOe4jARarIjyt4mmp4"
+    ],
+    [
+     "Рассказ посетителя · Reddit",
+     "https://www.reddit.com/r/Pattaya/comments/1wewisb/soi_cowboy_is_disappointing/"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "crazy",
+  "n": "Crazy House",
+  "loc": [
+   13.736747,
+   100.562712
+  ],
+  "r": "Asok · Soi 23 у Soi Cowboy",
+  "t": "Go-go за поворотом",
+  "desc": "У выхода с Soi Cowboy на Soi 23 поверни на юг. Клуб часто включают в один маршрут с барами самой улицы.",
+  "c": "night",
+  "links": [
+   [
+    "Сравнение с соседями",
+    "https://www.reddit.com/r/Pattaya/comments/1wewisb/soi_cowboy_is_disappointing/"
+   ]
+  ],
+  "adult": [
+   "gogo"
+  ],
+  "review": {
+   "plus": "Удобный следующий бар после Soi Cowboy.",
+   "minus": "Встречаются жалобы на недопонимание с чаевыми.",
+   "text": "На Wanderlog посетители расходятся в оценке обслуживания. В рекомендациях к обзорам советуют уточнить минимальный заказ и проверить сдачу до ухода.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/105504/crazy-house"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "tilac",
+  "n": "Tilac Bar",
+  "loc": [
+   13.737075,
+   100.562042
+  ],
+  "r": "Asok · Soi Cowboy",
+  "t": "Go-go на Soi Cowboy",
+  "desc": "Ещё одна остановка на самой улице. Сравни заполненность зала с соседними барами перед заказом.",
+  "c": "night",
+  "links": [
+   [
+    "Обзор улицы",
+    "https://www.tripadvisor.com/Attraction_Review-g293916-d2492791-Reviews-Soi_Cowboy-Bangkok.html"
+   ]
+  ],
+  "adult": [
+   "gogo"
+  ],
+  "review": {
+   "plus": "Рядом несколько альтернатив.",
+   "minus": "Ранним вечером может быть мало гостей.",
+   "text": "В отчёте от 13 сентября гость застал почти пустой зал около 21:30. Это наблюдение за один вечер, по нему нельзя предсказать новогоднюю загрузку.",
+   "links": [
+    [
+     "Личный отчёт · Reddit, сентябрь 2026",
+     "https://www.reddit.com/r/Pattaya/comments/1wewisb/soi_cowboy_is_disappointing/"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "shark",
+  "n": "Shark",
+  "loc": [
+   13.737026,
+   100.562547
+  ],
+  "r": "Asok · Soi Cowboy",
+  "t": "Бар ближе к Soi 23",
+  "desc": "Восточная часть улицы рядом с Cockatoo. До первого заказа выясни стоимость напитков для гостей и персонала.",
+  "c": "night",
+  "links": [
+   [
+    "Обзор улицы",
+    "https://www.tripadvisor.com/Attraction_Review-g293916-d2492791-Reviews-Soi_Cowboy-Bangkok.html"
+   ]
+  ],
+  "adult": [
+   "gogo"
+  ],
+  "review": {
+   "plus": "Можно пешком пройти к Crazy House.",
+   "minus": "Один посетитель сообщает о минимуме для угощения персонала.",
+   "text": "Автору сентябрьского отчёта понравилось общение, но не понравились частые просьбы повторить заказ. Условие о двух напитках не подтверждено официальным меню.",
+   "links": [
+    [
+     "Личный отчёт · Reddit, сентябрь 2026",
+     "https://www.reddit.com/r/Pattaya/comments/1wewisb/soi_cowboy_is_disappointing/"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "pink",
+  "n": "Pink Panther",
+  "loc": [
+   13.729875,
+   100.531843
+  ],
+  "r": "Silom · Patpong 2",
+  "t": "Go-go и показательные бои",
+  "desc": "Здесь известны показательные номера муай-тай прямо в баре. Расписание боёв меняется. За спортивным турниром лучше ехать на стадион Rajadamnern.",
+  "c": "night",
+  "links": [
+   [
+    "Поиск в Google Maps",
+    "https://www.google.com/maps/search/?api=1&query=Pink%20Panther%20Bangkok%20Silom%20%C2%B7%20Patpong%202"
+   ]
+  ],
+  "adult": [
+   "gogo",
+   "show"
+  ],
+  "review": {
+   "plus": "Редкое сочетание двух разных форматов за вечер.",
+   "minus": "Бой может не совпасть по времени с визитом.",
+   "text": "По наблюдениям автора Yorutabi, примерно в 22:00 в зале начинают собирать небольшой ринг. Самое необычное здесь — расстояние до бойцов. Актуального расписания на 31 декабря в обзоре нет.",
+   "links": [
+    [
+     "Обзор · Yorutabi, сентябрь 2026",
+     "https://yorutabi-bangkok.com/en/shops/phat-phong/gogo/pink-panther"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "kings",
+  "n": "King’s Castle 1",
+  "loc": [
+   13.72875,
+   100.53179
+  ],
+  "r": "Silom · 87 Patpong 1",
+  "t": "Классический go-go на первой улице",
+  "desc": "Вход ищи со стороны Patpong 1 за торговыми рядами. В названии важна цифра 1. Метка стоит на самой улице.",
+  "c": "night",
+  "links": [
+   [
+    "Гид по залу",
+    "https://yorutabi-bangkok.com/en/shops/phat-phong/gogo/kings-castle"
+   ]
+  ],
+  "approx": true,
+  "adult": [
+   "gogo"
+  ],
+  "review": {
+   "plus": "Большая сцена и оживлённый зал в районе Silom.",
+   "minus": "Если интересуют именно трюки, их наличие придётся уточнить.",
+   "text": "Yorutabi выделяет масштаб сцены сразу за занавесом. В обзоре Rockit Reports автор сравнивает недавний визит с тем, как клуб выглядел много лет назад.",
+   "links": [
+    [
+     "Обзор · Rockit Reports",
+     "https://rockitreports.com/review-kings-castle-in-bangkok-thailand/"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=King%27s%20Castle%201%20Bangkok&query_place_id=ChIJmQjuhCyf4jARQNaunPM_U7E"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "bada",
+  "n": "Bada Bing",
+  "loc": [
+   13.728472,
+   100.532285
+  ],
+  "r": "Silom · Patpong 2",
+  "t": "Просторный клуб у рынка",
+  "desc": "Один из вариантов для старта на Patpong 2. По этой же улице можно пройти на север до Pink Panther.",
+  "c": "night",
+  "links": [
+   [
+    "Поиск в Google Maps",
+    "https://www.google.com/maps/search/?api=1&query=Bada%20Bing%20Bangkok%20Silom%20%C2%B7%20Patpong%202"
+   ]
+  ],
+  "adult": [
+   "gogo"
+  ],
+  "review": {
+   "plus": "Просторная сцена и удобное расположение.",
+   "minus": "Есть отзывы об ожидании чаевых и дополнительных заказов.",
+   "text": "По отзывам, в зале достаточно просторно. Некоторым гостям понравилось, что можно спокойно отказаться от угощений. Другие пишут об ожидании чаевых после выступления.",
+   "links": [
+    [
+     "Карточка с отзывами · Bangkok.biz",
+     "https://bangkok.biz/business/bada-bing-go-go-bar"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=Bada%20Bing%20Go-Go%20Bar%20Bangkok&query_place_id=ChIJXewphyyf4jARLJYDR5IbZPU"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "djstation",
+  "n": "DJ Station",
+  "loc": [
+   13.729349,
+   100.535351
+  ],
+  "r": "Silom · Soi 2",
+  "t": "Дрэг-шоу и танцы на нескольких этажах",
+  "desc": "Гей-клуб с вечерним шоу и несколькими залами. Для танцев можно прийти после баров на Soi 4. Сверь праздничные условия перед входом.",
+  "c": "bar",
+  "links": [
+   [
+    "Путеводитель",
+    "https://thegayatlas.com/en/locations/dj-station-en/"
+   ]
+  ],
+  "adult": [
+   "drag"
+  ],
+  "review": {
+   "plus": "Несколько залов с разным музыкальным настроением.",
+   "minus": "После полуночи трудно перемещаться между этажами.",
+   "text": "В отзывах отмечают смешанную международную публику и энергичный танцпол. В The Gay Atlas советуют учитывать наплыв гостей между часом и тремя ночи.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/872681/dj-station"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "balcony",
+  "n": "The Balcony Pub",
+  "loc": [
+   13.728676,
+   100.532844
+  ],
+  "r": "Silom · Soi 4",
+  "t": "Столики с видом на переулок",
+  "desc": "Вариант для разговора перед дрэг-шоу в соседнем The Stranger Bar. Улица оживает по вечерам.",
+  "c": "bar",
+  "links": [
+   [
+    "Гид по Soi 4",
+    "https://thegaypassport.com/venue/silom-soi-4/"
+   ]
+  ],
+  "adult": [
+   "drag"
+  ],
+  "review": {
+   "plus": "Можно провести начало вечера на террасе.",
+   "minus": "За главной сценой и танцами придётся перейти в другой бар.",
+   "text": "В обсуждениях паба гостям особенно интересна жизнь переулка за уличными столиками. Внутренние места дают другой опыт.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/866969/balcony-pub-bar"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "heals",
+  "n": "House of HEALS",
+  "loc": [
+   13.742798,
+   100.541989
+  ],
+  "r": "Chit Lom · Renaissance, 33-й этаж",
+  "t": "Дрэг-кабаре в высотном отеле",
+  "desc": "На карте отмечен отель Renaissance Bangkok Ratchaprasong. В клубе меняются тематические вечера, перед поездкой проверь программу и видимость сцены с места.",
+  "c": "bar",
+  "links": [
+   [
+    "Поиск в Google Maps",
+    "https://www.google.com/maps/search/?api=1&query=House%20of%20HEALS%20Bangkok%20Chit%20Lom%20%C2%B7%20Renaissance%2C%2033-%D0%B9%20%D1%8D%D1%82%D0%B0%D0%B6"
+   ]
+  ],
+  "adult": [
+   "drag"
+  ],
+  "review": {
+   "plus": "Концертный свет, костюмы и панорама города.",
+   "minus": "С части мест сцену видно не полностью.",
+   "text": "Посетители хвалят энергичную работу с залом и вид с высоты. Впечатления от посадки отличаются, поэтому при бронировании стоит уточнить сектор.",
+   "links": [
+    [
+     "Отзывы · Wanderlog",
+     "https://wanderlog.com/place/details/4263796/house-of-heals"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "calypso",
+  "n": "Calypso Cabaret",
+  "loc": [
+   13.704139,
+   100.503396
+  ],
+  "r": "Asiatique · склад 3",
+  "t": "Большое сценическое кабаре",
+  "desc": "Театральное ревю с транс-артистками, музыкой, танцами и костюмами. Это сценическое кабаре без эротической программы. Удобно совместить с набережной Asiatique.",
+  "c": "bar",
+  "links": [
+   [
+    "Сайт кабаре",
+    "https://www.calypsocabaret.com/"
+   ]
+  ],
+  "adult": [
+   "drag"
+  ],
+  "review": {
+   "plus": "Театральная посадка и ансамблевые номера.",
+   "minus": "Тем, кто ищет клуб с общением за столиком, лучше выбрать другой формат.",
+   "text": "В отзывах обсуждают костюмы и синхронность массовых номеров. Шоу строится вокруг хореографии и исполнения под фонограмму.",
+   "links": [
+    [
+     "Отзывы · Tripadvisor",
+     "https://www.tripadvisor.co.uk/Attraction_Review-g293916-d1528345-Reviews-Calypso_Cabaret-Bangkok.html"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "rougestage",
+  "n": "Madame Rouge · Ekkamai",
+  "loc": [
+   13.724,
+   100.58448
+  ],
+  "r": "Ekkamai · 126/15 Sukhumvit 63",
+  "t": "Обычная площадка труппы",
+  "desc": "Площадка Maison Rouge находится в Эккамай, на Sukhumvit 63. Сверь адрес конкретного спектакля с билетом. На 31 декабря есть отдельная карточка выступления в Park Hyatt.",
+  "c": "night",
+  "links": [
+   [
+    "Афиша труппы",
+    "https://linktr.ee/madamerouge.events"
+   ],
+   [
+    "Страница площадки",
+    "https://youmevent.com/bangkok/venue/3119-madame-rouge"
+   ]
+  ],
+  "adult": [
+   "show"
+  ],
+  "review": {
+   "plus": "Камерная сцена и театральные постановки.",
+   "minus": "Место и состав зависят от конкретного спектакля.",
+   "text": "В обзоре BK Magazine описана постановка по мотивам олимпийских богов. В центре внимания персонажи, юмор и бурлеск. Рецензия относится к этому спектаклю, а не к новогоднему вечеру.",
+   "links": [
+    [
+     "Рецензия · BK Magazine",
+     "https://www.bkmagazine.com/arts-culture/the-gods-must-be-horny-olympus-puts-on-a-divine-bangkok-spectacle-every-week/"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "forest",
+  "n": "Forest Club & Studio · Forest58",
+  "loc": null,
+  "r": "Бангкок · адрес уточняется",
+  "t": "Клуб и студия для пар",
+  "desc": "У клуба есть открытые публикации о встречах пар. Надёжно связать их с точным адресом и подтвердить новогоднюю встречу не удалось. Уточни условия участия и правила съёмки у организаторов.",
+  "c": "night",
+  "links": [
+   [
+    "Профиль клуба в X",
+    "https://x.com/FOREST58_"
+   ]
+  ],
+  "adult": [
+   "pair"
+  ],
+  "review": {
+   "plus": "Можно заранее узнать формат конкретной встречи.",
+   "minus": "Открытого новогоднего расписания и проверенного входа нет.",
+   "text": "В публикациях клуба встречаются рассказы о знакомстве пар и совместных фотосессиях. Это выборка самого организатора. Достаточно надёжных независимых отзывов найти не удалось.",
+   "links": [
+    [
+     "Публикации клуба · X",
+     "https://x.com/FOREST58_/with_replies"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "mylady",
+  "n": "My Lady Hotel",
+  "loc": null,
+  "r": "Wang Thonglang · Lat Phrao 122",
+  "t": "Тематические комнаты для двоих",
+  "desc": "Time Out указывает 61/18 Soi Mahadthai 1, а в карточке My Lady Fashion Hotel указан 286 Ramkhamhaeng Road. Подтвердить общий вход не удалось. Перед поездкой запроси точную геолокацию.",
+  "c": "night",
+  "links": [
+   [
+    "Подборка отелей · Time Out",
+    "https://www.timeout.com/bangkok/sex-and-dating/six-weird-and-wonderful-bangkoks-love-motels"
+   ]
+  ],
+  "adult": [
+   "pair"
+  ],
+  "review": {
+   "plus": "Выразительные интерьеры в винтажном стиле.",
+   "minus": "Две версии адреса, далеко от основных новогодних сцен.",
+   "text": "Автор Time Out выделяет романтическую стилизацию интерьеров и старомодные детали. Это редакционный обзор. Наличие конкретного номера нужно подтверждать напрямую.",
+   "links": [
+    [
+     "Обзор · Time Out",
+     "https://www.timeout.com/bangkok/hotels/my-lady-hotel"
+    ],
+    [
+     "Гости · Google Maps",
+     "https://www.google.com/maps/search/?api=1&query=My%20Lady%20Fashion%20Hotel%20Bangkok&query_place_id=ChIJHXqtOhie4jAR0bS0_Ym9FEE"
+    ]
+   ]
+  }
+ },
+ {
+  "id": "sanpark",
+  "n": "Santichaiprakan Park",
+  "loc": [
+   13.763893,
+   100.495587
+  ],
+  "r": "Phra Athit · Чаупхрая",
+  "t": "Прогулка у форта Phra Sumen",
+  "desc": "Открытая набережная рядом с круглым белым фортом. Удобная остановка перед Каосан. Публичное подтверждение фейерверка в самом парке на 31 декабря найти не удалось.",
+  "c": "walk",
+  "links": [
+   [
+    "Парк и входы · Mapcarta",
+    "https://mapcarta.com/W198399091"
+   ]
+  ]
+ },
+ {
+  "id": "giraffe",
+  "n": "The Golden Giraffe",
+  "loc": [
+   13.74494,
+   100.55627
+  ],
+  "r": "33/27 Sukhumvit Soi 11",
+  "t": "Бар с живой музыкой",
+  "desc": "В конце переулка есть терраса и небольшой зал с группами. На 31 декабря смотри отдельную карточку Sonic Dreams. Условия специальной вечеринки могут отличаться от обычного вечера.",
+  "c": "bar",
+  "links": [
+   [
+    "Отзывы · Tripadvisor",
+    "https://www.tripadvisor.com/Restaurant_Review-g293916-d24975700-Reviews-The_Golden_Giraffe-Bangkok.html"
+   ]
+  ]
+ },
+ {
+  "id": "natural",
+  "n": "Natural Touch · Sala Daeng",
+  "loc": [
+   13.72865,
+   100.5342
+  ],
+  "r": "Silom · 163–165 Si Lom Road",
+  "t": "Частный онсэн на двоих",
+  "desc": "Отдельная комната с японской деревянной ванной на 70 минут. По акции GoWabi указана цена на двоих. Сверь доступные часы и выбери именно филиал Saladaeng Silom.",
+  "c": "walk",
+  "links": [
+   [
+    "Условия и отзывы · GoWabi",
+    "https://www.gowabi.com/en/organization_services/private-onsen-2-people-couple-room"
+   ],
+   [
+    "Сайт спа",
+    "https://www.naturaltouchbkk.com/"
+   ]
+  ],
+  "approx": true,
+  "cost": "по акции 1 389 ฿ за двоих"
+ },
+ {
+  "id": "commons",
+  "n": "theCOMMONS Cloud 11",
+  "loc": [
+   13.68349,
+   100.60855
+  ],
+  "r": "Cloud 11 · 888 Sukhumvit Road",
+  "t": "Где перекусить перед концертом",
+  "desc": "Фуд-холл с несколькими кухнями и общей посадкой. Проверь список резидентов перед поездкой. В Бангкоке есть другие филиалы theCOMMONS.",
+  "c": "walk",
+  "links": [
+   [
+    "Рестораны и события",
+    "https://www.thecommonsbkk.com/cloud-11"
+   ]
+  ]
+ },
+ {
+  "id": "desire",
+  "n": "Gospel of Desire",
+  "loc": [
+   13.68349,
+   100.60855
+  ],
+  "r": "Cloud 11 · Phra Khanong",
+  "t": "Выставка Яна Бицана",
+  "desc": "Картины о культе красоты, денег и успеха. По данным Time Out выставка работает до 5 января 2027, с 10:00 до 20:00. Подходит для дневного визита в Cloud 11.",
+  "c": "walk",
+  "links": [
+   [
+    "Рецензия · Time Out",
+    "https://www.timeout.com/bangkok/things-to-do/question-what-you-worship-at-gospel-of-desire"
+   ]
+  ],
+  "cost": "Бесплатно"
+ },
+ {
+  "id": "archive",
+  "n": "Thailand Creative Archive",
+  "loc": [
+   13.68349,
+   100.60855
+  ],
+  "r": "Cloud 11 · Launchpad",
+  "t": "Более 2 500 портретов",
+  "desc": "Проект JR и тайского креативного сообщества. До 31 января 2027, по афише с 10:00 до 21:00. Вход на выставку не включает билет на новогоднюю вечеринку.",
+  "c": "walk",
+  "links": [
+   [
+    "Афиша · Time Out",
+    "https://www.timeout.com/bangkok/things-to-do/see-more-than-2-500-portraits-of-thailands-creative-people-at-cloud-11"
+   ]
+  ],
+  "cost": "Бесплатно"
+ },
+ {
+  "id": "park",
+  "n": "Lumphini Park",
+  "loc": [
+   13.731114,
+   100.541714
+  ],
+  "r": "Silom · MRT Si Lom или Lumphini",
+  "t": "Дневной маршрут у озера",
+  "desc": "После Силома можно прогуляться по дорожкам вокруг озера и выйти к One Bangkok. На сайте города есть часы работы и варианты подъезда.",
+  "c": "walk",
+  "links": [
+   [
+    "Страница парка",
+    "https://greener.bangkok.go.th/en/park/suan-lumpini/"
+   ]
+  ]
+ },
+ {
+  "id": "asiatique",
+  "n": "Asiatique The Riverfront",
+  "loc": [
+   13.704314,
+   100.502326
+  ],
+  "r": "Charoen Krung · набережная",
+  "t": "Колесо обозрения и вечерний рынок",
+  "desc": "Магазины, рестораны и прогулочная зона на месте старых складов. В третьем складе проходит Calypso Cabaret. От центра удобнее планировать поездку сразу на весь вечер.",
+  "c": "walk",
+  "links": [
+   [
+    "Гид Tourism Thailand",
+    "https://www.tourismthailand.org/Attraction/asiatique-the-riverfront"
+   ]
+  ]
+ },
+ {
+  "id": "ratchawong",
+  "n": "Ratchawong · N5",
+  "loc": [
+   13.738465,
+   100.504365
+  ],
+  "r": "Chinatown · река Чаупхрая",
+  "t": "От воды к Song Wat",
+  "desc": "Причал туристической лодки рядом с Чайнатауном. В списке остановок также есть ICONSIAM и Sathorn. Расписание на праздничный вечер проверь отдельно.",
+  "c": "walk",
+  "links": [
+   [
+    "Маршрут и расписание",
+    "https://www.chaophrayatouristboat.com/tourist_boat"
+   ]
+  ]
+ },
+ {
+  "id": "paragon",
+  "n": "Siam Paragon",
+  "loc": [
+   13.746561,
+   100.534713
+  ],
+  "r": "BTS Siam · Rama I",
+  "t": "The Magical Celebration 2027",
+  "desc": "До 10 января заявлены праздничная ёлка, шоу и сезонные мероприятия. Можно зайти днём по пути в centralwOrld. Конкретную программу по дням смотри у организатора.",
+  "c": "walk",
+  "links": [
+   [
+    "Праздничная программа",
+    "https://www.siamparagon.co.th/events/siam-paragon-the-magical-celebration-2027-203"
+   ]
+  ]
+ },
+ {
+  "id": "vr",
+  "n": "Zero Latency · EmQuartier",
+  "loc": [
+   13.731604,
+   100.569433
+  ],
+  "r": "BTS Phrom Phong · Glass Quartier",
+  "t": "Командная VR-арена",
+  "desc": "Игры с перемещением по залу в VR. Ищи четвёртый этаж корпуса B, рядом с Virgin Active. На карте отмечен сам торговый центр. В расписании бронирования выбери Bangkok.",
+  "c": "walk",
+  "links": [
+   [
+    "Игры и бронирование",
+    "https://zerolatencyvr.com/en/locations/in/thailand/bangkok/bangkok"
+   ]
+  ]
+ },
+ {
+  "id": "fortune",
+  "n": "Fortune Town",
+  "loc": [
+   13.759248,
+   100.565226
+  ],
+  "r": "MRT Phra Ram 9",
+  "t": "Электроника, камеры и компьютерные магазины",
+  "desc": "Удобно сравнить несколько магазинов техники в одном здании. В новогодние дни проверь график нужной точки, наличие и условия гарантии.",
+  "c": "walk",
+  "links": [
+   [
+    "Каталог торгового центра",
+    "https://fortunetown.co.th/"
+   ]
+  ]
+ },
+ {
+  "id": "mbk",
+  "n": "MBK Center",
+  "loc": [
+   13.744611,
+   100.529841
+  ],
+  "r": "BTS National Stadium",
+  "t": "Техника и сувениры",
+  "desc": "Крытая остановка между прогулкой по Siam и вечерней программой. Магазины электроники и аксессуаров удобно сравнить на месте.",
+  "c": "walk",
+  "links": [
+   [
+    "Магазины и часы работы",
+    "https://www.mbk-center.co.th/"
+   ]
+  ]
+ },
+ {
+  "id": "t21",
+  "n": "Terminal 21 Asok",
+  "loc": [
+   13.737656,
+   100.560362
+  ],
+  "r": "BTS Asok · MRT Sukhumvit",
+  "t": "Фуд-корт и пересадка",
+  "desc": "Подходит для ужина до прогулки по Sukhumvit. Есть переход к BTS и выход к MRT. Для поездки выбирай филиал Asok.",
+  "c": "walk",
+  "links": [
+   [
+    "Как добраться",
+    "https://www.terminal21.co.th/asok/howtogo/en"
+   ]
+  ]
  }
 ]
 </script>
@@ -2707,6 +4225,7 @@ main.big{--sheet:62%}main.collapsed{--sheet:0%}main.collapsed aside{display:none
 'use strict';
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const icons={
+nopin:'M4 4l16 16M9.5 3.4A7.5 7.5 0 0 1 19.5 10q0 2.7-2 5.4M5.1 7Q4 9 4.7 12C5.8 16 12 22 12 22l3-3.4M10 10a2 2 0 0 0 2 2',
 map:'M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16M15 5v16',date:'M6 5h12q3 0 3 3v10q0 3-3 3H6q-3 0-3-3V8q0-3 3-3M7 3v4m10-4v4M3 10h18M7 14h1m3 0h1m3 0h1m-9 3h1m3 0h1',
 heart:'M20.3 5.4c-2.4-2.3-6.1-1.6-8.3 1.2C9.8 3.8 6 3.1 3.7 5.4.7 8.3 2.4 12.7 5.3 15.3l6.7 5.5 6.7-5.5c2.9-2.6 4.6-7 1.6-9.9z',info:'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M12 16v-5h-1m1-3h.01',search:'M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0m-2 5 6 6',
 filter:'M3 7h5m4 0h9M3 17h10m4 0h4M12 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
@@ -2773,53 +4292,75 @@ const dict=new Map(data.map(p=>[p.id,p])),mobile=matchMedia('(max-width:760px)')
 const main=$('main'),q=$('#query'),results=$('#results'),detail=$('#detail');
 let tab='all',category='',day='',shown=[],selected=null,group=[],geo=null,map,prev=null,rail=true,toastTimer,paused=false,markerById=new Map();
 let fav=new Set();try{fav=new Set(JSON.parse(localStorage.getItem('bkk-2027')||'[]').filter(id=>dict.has(id)))}catch{}
+const nightTypes={lb:'Ледибой-бары',gogo:'Go-go',show:'Шоу',street:'Улицы',pair:'Для пар',drag:'Дрэг и кабаре'};
+const absentTypes={event:'Вечеринки',night:'18+',hotel:'Жильё'};
+const aliases={lb:'катой катои транс бары трансгендерные ледибой леди бой ladyboy kathoey',gogo:'го го гого go go gogo стриптиз',show:'эротические шоу бурлеск кабаре',street:'улица улицы переулок',pair:'для пар вечеринки вдвоём',drag:'кабаре дрэг drag гей бары'};
 const dayName=d=>d==='31'?'31 дек':d+' янв';
 const heart=p=>'<button title="В избранное" aria-label="В избранное — '+p.n+'" class="heart" data-like="'+p.id+'" aria-pressed="'+fav.has(p.id)+'">'+icon('heart')+'</button>';
 const clean=s=>s.toLowerCase().replace(/[’‘'.,·–—/\-]/g,' ').replace(/ё/g,'е').replace(/силом|si lom/g,'silom').replace(/нана/g,'nana').replace(/асо[кг]/g,'asok').replace(/сатхон|sathorn/g,'sathon').replace(/сукх?умвит/g,'sukhumvit').replace(/каосан|кхаосан|khaosan/g,'khao san').replace(/патпонг/g,'patpong').replace(/клауд/g,'cloud').replace(/фэтбой|фэт бой/g,'fatboy').replace(/айконсиам|иконсиам/g,'iconsiam').replace(/люмпини/g,'lumphini').replace(/сала ?денг|сала ?даенг/g,'sala daeng').replace(/салют\w*/g,'салют').replace(/бесплатно/g,'бесплат').trim();
-for(let p of data)p.search=clean([p.n,p.r,p.t,p.desc,p.cost||'',cat[p.c][0],p.c==='fire'?'новый год':'',p.id==='icon'?'фейерверк салют река':'',p.c==='night'?'для взрослых ночная жизнь бары':'',p.id==='fat'?'фэтбой слим':'',p.id==='boho'?'руфтоп':''].join(' '));
+for(let p of data)p.search=clean([p.n,p.r,p.t,p.desc,...(p.adult||[]).map(k=>aliases[k]),p.id==='dem'?'бдсм bdsm фетиш':p.id==='mask'?'свингеры свинг закрытая вечеринка маскарад синфул хаус':p.id==='forest'?'forest58 форест':p.id==='suzie'?'пинг понг ping pong':p.id==='bill'?'биллборд билборд':p.id.startsWith('rain')?'рейнбоу рэйнбоу':p.id==='peep'?'пип':p.id.startsWith('check')?'чек ин checkin':p.id==='cow'?'сои ковбой сой ковбой':p.id==='soi4n'?'сои 4':' ',p.cost||'',cat[p.c][0],p.c==='fire'?'новый год':'',p.id==='icon'?'фейерверк салют река':'',p.c==='night'?'для взрослых ночная жизнь бары':'',p.id==='fat'?'фэтбой слим':'',p.id==='boho'?'руфтоп':''].join(' '));
 function toast(s){$('#notice').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('#notice').textContent='',3500)}
 function showCount(){$('#num').textContent=fav.size||''}
-function goSheet(mode='normal'){main.classList.toggle('big',mode==='big');main.classList.toggle('collapsed',mode==='collapse');if(map)map.invalidateSize({pan:true,animate:false})}
+function goSheet(mode='normal'){main.classList.toggle('big',mode==='big');main.classList.toggle('collapsed',mode==='collapse');if(map&&tab!=='unpinned')map.invalidateSize({pan:true,animate:false})}
 function filter(){
  const terms=clean(q.value).split(/\s+/).filter(Boolean);
- return data.filter(p=>(tab!=='events'||p.day)&&(!day||day===p.day)&&(tab!=='fav'||fav.has(p.id))&&(!category||p.c===category)&&(!$('#free').checked||/бесплат/i.test(p.cost))&&(!$('#official').checked||(p.day&&!p.status))&&(!$('#screen').checked||!map||p.loc&&map.getBounds().contains(p.loc))&&terms.every(t=>p.search.includes(t)));
+ return data.filter(p=>{
+  if(tab==='events'&&(!p.day||day&&day!==p.day))return false;
+  if(tab==='fav'&&!fav.has(p.id))return false;
+  if(tab==='adult'&&(!p.adult||category&&!p.adult.includes(category)))return false;
+  if(tab==='unpinned'&&(p.loc||category&&!(category==='event'?p.day:category==='night'?p.adult:p.c===category)))return false;
+  if((tab==='all'||tab==='fav')&&category&&(category==='night'?!p.adult:p.c!==category))return false;
+  return (!$('#free').checked||/бесплат/i.test(p.cost))&&(!$('#official').checked||(p.day&&!p.status))&&(!$('#screen').checked||!map||p.loc&&map.getBounds().contains(p.loc))&&terms.every(t=>p.search.includes(t));
+ });
 }
 function filters(){
- const items=tab==='events'?[['','Все даты'],['31','31 дек'],['1','1 янв'],['2','2 янв'],['3','3 янв']]:[['','Все'],...Object.entries(cat).map(([k,a])=>[k,a[0]])];
+ const items=tab==='events'?[['','Все даты'],['31','31 дек'],['1','1 янв'],['2','2 янв'],['3','3 янв']]:tab==='adult'?[['','Все'],...Object.entries(nightTypes)]:tab==='unpinned'?[['','Все'],...Object.entries(absentTypes)]:[['','Все'],...Object.entries(cat).map(([k,a])=>[k,a[0]])];
+ $('#chips').scrollLeft=0;
  $('#chips').innerHTML=items.map(([k,n])=>'<button data-filter="'+k+'" aria-pressed="'+((tab==='events'?day:category)===k)+'" style="--c:'+(cat[k]?.[1]||'inherit')+'">'+(cat[k]?icon(k,15):'')+n+'</button>').join('');
 }
 const thumbs={};
 function row(p){
- const [name,color]=cat[p.c], date=p.day?dayName(p.day)+' · '+p.time:name;
- if(!thumbs[p.id])thumbs[p.id]='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(scene(p));
- return '<article class="row" data-row="'+p.id+'" style="--c:'+color+'"><button class="hit" aria-label="Открыть '+p.n+'" data-place="'+p.id+'"></button><img class="pic" alt="" loading="lazy" src="'+thumbs[p.id]+'"><div class="summary"><em>'+icon(p.c,13)+date+(p.status==='regular'?' · обычно':'')+'</em><strong>'+p.n+'</strong><p>'+p.r+'</p><span>'+(!p.loc?'Без точной метки':p.cost||p.t)+'</span></div>'+heart(p)+'</article>'
+ const [name,color]=cat[p.c], date=p.day?dayName(p.day)+' · '+p.time:tab==='adult'?p.adult.map(k=>nightTypes[k]).join(' · '):name;
+ if(!thumbs[p.id]){
+  const picture=scene(p);
+  thumbs[p.id]=typeof URL!=='undefined'&&URL.createObjectURL?URL.createObjectURL(new Blob([picture],{type:'image/svg+xml'})):'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(picture);
+ }
+ return '<article class="row" data-row="'+p.id+'" style="--c:'+color+'"><button class="hit" aria-label="Открыть '+p.n+'" data-place="'+p.id+'"></button><img class="pic" alt="" loading="lazy" src="'+thumbs[p.id]+'"><div class="summary"><em>'+icon(p.c,13)+date+(p.status==='regular'?' · обычно':'')+'</em><strong>'+p.n+'</strong><p>'+p.r+'</p><span>'+(!p.loc&&tab!=='unpinned'?'Без точки · '+p.t:p.cost||p.t)+'</span></div>'+heart(p)+'</article>'
 }
 function render(fit=false,keep=false){
  let y=results.scrollTop;
  shown=filter();showCount();
+ if(tab==='unpinned')shown.sort((a,b)=>Number(!!b.adult)-Number(!!a.adult));
  $$('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.tab===tab));
  const active=category||q.value||day||$('#free').checked||$('#official').checked||$('#screen').checked;
  $('#filter').style.color=$('#free').checked||$('#official').checked||$('#screen').checked?'var(--orange)':'';
  $('#hero').hidden=!!active||tab!=='all';
  $('#clear').hidden=!active;
- $('#heading').textContent=tab==='fav'?'Избранное':tab==='events'?day?dayName(day)+' · Афиша':'Афиша по дням':q.value?'Результаты':category?cat[category][0]:'Места и события';
+ $('#scope-note').hidden=tab!=='unpinned'&&(tab!=='adult'||!!category||!!q.value);
+ $('#scope-note').textContent=tab==='adult'?'Выбери формат. В карточках есть плюсы, минусы и ссылки на обзоры.':'Здесь собраны закрытые события и места без подтверждённых координат. Адрес и условия уточняй по ссылкам в карточке.';
+ $('#heading').textContent=tab==='adult'?(nightTypes[category]||'Бангкок после заката'):tab==='unpinned'?'Без точки на карте':tab==='fav'?'Избранное':tab==='events'?day?dayName(day)+' · Афиша':'Афиша по дням':q.value?'Результаты':category?cat[category][0]:'Места и события';
  $('#total').textContent=shown.length;
  let last='';
  results.innerHTML=shown.map(p=>{let head=tab==='events'&&!day&&p.day!==last?'<div class="caption"><strong>'+dayName(p.day)+(p.day==='31'?' · Четверг':p.day==='1'?' · Пятница':p.day==='2'?' · Суббота':' · Воскресенье')+'</strong></div>':'';last=p.day;return head+row(p)}).join('')||'<div class="empty"><b>'+(tab==='fav'&&!fav.size?'Пока пусто':'Совпадений нет')+'</b>'+(tab==='fav'&&!fav.size?'Нажми на сердце в карточке, чтобы сохранить место на этом устройстве.':'Попробуй изменить запрос или область карты.')+'<button data-home>Ко всем местам</button></div>';
  results.scrollTop=keep?y:0;
  $('#peek span').textContent=selected||group.length?'К карточке':'Список · '+shown.length;
- if(map){if(fit&&!$('#screen').checked)frame(shown);drawPins()}
+ if(map&&tab!=='unpinned'){if(fit&&!$('#screen').checked)frame(shown);drawPins();if(tab==='adult')drawAreas()}
 }
 function reset(next='all'){
  q.value='';category=day='';tab=next;
+ main.classList.toggle('nomap',tab==='unpinned');
+ (tab==='unpinned'?main:$('#scene')).append($('#notice'));
+ $('#onlyNight').checked=tab==='adult';
+ $('#screen-opt').hidden=tab==='unpinned';
+ q.placeholder=tab==='adult'?'Бар, шоу или улица':tab==='unpinned'?'Название или район':'Место, район или станция';
  $$('#options input').forEach(el=>el.checked=false);
  const options=$('#options');
  if(options.hidePopover&&options.matches(':popover-open'))options.hidePopover();
  prev=null;list(false);filters();render();goSheet(next==='all'?'normal':'big');
- if(map){if(next==='all')jump('center');else frame(shown);drawAreas()}
+ if(map&&tab!=='unpinned'){if(next==='all'||!shown.length)jump('center');else frame(shown);drawAreas()}
 }
 function hash(id=''){try{history.replaceState(null,'',location.pathname+location.search+(id?'#'+id:''))}catch{}}
-function list(redraw=true){selected=null;group=[];hash();detail.hidden=true;detail.innerHTML='';$('#overview').hidden=false;$('#peek span').textContent='Список · '+shown.length;if(redraw&&map){drawPins();drawAreas()}}
+function list(redraw=true){selected=null;group=[];hash();detail.hidden=true;detail.innerHTML='';$('#overview').hidden=false;$('#peek span').textContent='Список · '+shown.length;if(redraw&&map&&tab!=='unpinned'){drawPins();drawAreas()}}
 function bar(p){return '<div class="detailbar"><button class="back" data-back>'+icon('back',19)+(p&&group.length?'К группе':'К списку')+'</button>'+(p?'<button id="share" title="Скопировать ссылку" aria-label="Поделиться">'+icon('share')+'</button>'+heart(p):'')+'<button data-list aria-label="Закрыть">'+icon('close')+'</button></div>'}
 function openGroup(a){
  group=a;selected=null;hash();$('#overview').hidden=true;detail.hidden=false;goSheet('big');
@@ -2828,21 +4369,30 @@ function openGroup(a){
  if(map){frame(a,17);drawAreas();drawPins()}
 }
 function distance(a,b){return Math.round(Math.hypot((a[0]-b[0])*110650,(a[1]-b[1])*108120))}
+function reviewBlock(p){
+ if(!p.review)return '';
+ const r=p.review;
+ return '<div class="kinds">'+p.adult.map(k=>'<button data-kind="'+k+'">'+nightTypes[k]+'</button>').join('')+'</div>'+
+ '<div class="verdict"><div><b>Плюс</b>'+r.plus+'</div><div><b>Минус</b>'+r.minus+'</div></div>'+
+ '<section class="review"><h3>Из отзывов и обзоров</h3><p>'+r.text+'</p><div class="refs">'+
+ r.links.map(([n,u])=>'<a target="_blank" rel="noopener noreferrer" href="'+u+'">'+n+' ↗</a>').join('')+'</div></section>';
+}
 function openPlace(p,fromGroup=false){
  if(!p)return;
+ if(tab==='unpinned'&&p.loc)reset('all');
  if(!fromGroup)group=[];selected=p;hash(p.id);$('#overview').hidden=true;detail.hidden=false;goSheet('big');$('#peek span').textContent='К карточке';
  const [name,color]=cat[p.c],d=p.day,notes={plan:'Уличная программа без единой подтверждённой афиши.',regular:'Обычное расписание. На праздничную дату возможны изменения.',listing:'Дата указана в сторонней афише. Уточни детали у площадки.'};
  const meta=[d?dayName(d)+(d==='31'?' 2026':' 2027')+' · '+p.time:'',p.cost].map((x,i)=>x?'<div>'+icon(i?'money':'date',17)+x+'</div>':'').join('');
- const near=p.loc?data.filter(t=>t!==p&&t.loc&&!t.approx).map(t=>[t,distance(t.loc,p.loc)]).filter(t=>t[1]<2200).sort((a,b)=>a[1]-b[1]).slice(0,6):[];
+ const near=p.loc?data.filter(t=>t!==p&&t.loc&&!t.approx&&(tab!=='adult'||t.adult)).map(t=>[t,distance(t.loc,p.loc)]).filter(t=>t[1]<2200).sort((a,b)=>a[1]-b[1]).slice(0,6):[];
  const dest=p.approx?p.n+' '+p.r+' Bangkok Thailand':p.loc?.join(',');
  detail.innerHTML=bar(p)+'<div id="art">'+scene(p,false,true)+'</div><div class="copy" style="--c:'+color+'"><div class="sub">'+icon(p.c,16)+name+(d?' · '+(p.status==='regular'?'По расписанию':p.status==='plan'?'Идея на вечер':p.status?'По афише':'Анонс организатора'):'')+'</div><h2>'+p.n+'</h2><div class="address">'+icon('walk',16)+p.r+'</div>'+
  (meta?'<div class="facts">'+meta+'</div>':'')+'<h3>'+p.t+'</h3><p>'+p.desc+'</p>'+
  (p.status?'<p class="warn">'+notes[p.status]+'</p>':'')+(p.approx?'<p class="warn">Ориентир на карте. Сверь вход по адресу в описании или у площадки.</p>':!p.loc?'<p class="warn">Без точной метки на карте.</p>':'')+
- (dest?'<div class="actions"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/'+(p.approx?'search/?api=1&query=':'dir/?api=1&destination=')+encodeURIComponent(dest)+'">'+icon('arrow',17)+(p.approx?'Искать по названию':'Маршрут')+' ↗</a><button id="zoom">'+icon('fit',17)+'На карте</button></div>':'')+
+ reviewBlock(p)+(dest?'<div class="actions"><a target="_blank" rel="noopener noreferrer" href="https://www.google.com/maps/'+(p.approx?'search/?api=1&query=':'dir/?api=1&destination=')+encodeURIComponent(dest)+'">'+icon('arrow',17)+(p.approx?'Искать по названию':'Маршрут')+' ↗</a><button id="zoom">'+icon('fit',17)+'На карте</button></div>':'')+
  '<div class="links">'+p.links.map(([n,url])=>'<a href="'+url+'" rel="noopener noreferrer" target="_blank">'+n+'</a>').join('')+'</div>'+
  (near.length?'<h3>Рядом'+(p.approx?' с ориентиром':'')+'</h3>'+near.map(([t,m])=>'<button class="near" data-near="'+t.id+'">'+t.n+'<span>'+(m===0?'Здесь же':m<50?'рядом':'~'+Math.round(m/10)*10+' м')+' ›</span></button>').join('')+'<p style="font-size:12px;margin-top:10px">Расстояния по прямой</p>':'')+'</div>';
  detail.scrollTop=0;
- if(map){focusOn(p);drawAreas();drawPins()}
+ if(map&&tab!=='unpinned'){focusOn(p);drawAreas();drawPins()}
 }
 async function share(){
  const url=location.protocol==='file:'?'https://lucky-duck-serj.github.io/new-year-27/#'+selected.id:location.href;
@@ -2851,8 +4401,10 @@ async function share(){
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;
  const a=b.dataset;
- if(a.tab||'home' in a)reset(a.tab);
+ if(a.tab||'home' in a){reset(a.tab);return}
+ if(a.kind){reset('adult');category=a.kind;filters();render(true);$('#chips [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});return}
  if('filter' in a){
+  if(tab==='all'&&a.filter==='night'){reset('adult');return}
   if(tab==='events')day=a.filter;else category=category===a.filter?'':a.filter;
   filters();render(true);$('#chips [aria-pressed=true]').scrollIntoView({block:'nearest',inline:'nearest'});
  }
@@ -2876,6 +4428,7 @@ function now(){$('#clock').textContent='Бангкок · '+new Date().toLocaleT
 now();setInterval(now,15000);
 $('#home').onclick=e=>{e.preventDefault();reset()};
 q.oninput=()=>render(true);q.onfocus=()=>{if(mobile.matches)goSheet('big')};
+$('#onlyNight').onchange=e=>{reset(e.target.checked?'adult':'all');const box=$('#layerbox');if(box.hidePopover&&box.matches(':popover-open'))box.hidePopover()};
 $('#options').onchange=()=>render(true);
 $('#guide').addEventListener('click',e=>{if(e.target===$('#guide'))$('#guide').close()});
 if(location.protocol==='file:'){$('#savefile').hidden=true;$('#guide .actions a').href='https://lucky-duck-serj.github.io/new-year-27/bangkok-27.png'}
@@ -2883,7 +4436,11 @@ let touch;
 $('#grip').onpointerdown=e=>{touch=e.clientY;$('#grip').setPointerCapture(e.pointerId)};
 $('#grip').onpointerup=e=>goSheet(e.clientY<touch-12?'big':e.clientY>touch+12?'collapse':main.classList.contains('big')?'normal':'collapse');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog[open]')&&!$('[popover]:popover-open')&&(selected||group.length))detail.querySelector('[data-back]')?.click()});
-window.onhashchange=()=>{const p=dict.get(location.hash.slice(1));if(p)openPlace(p);else reset()};
+function viaLink(p){
+ if(!p.loc)reset('unpinned');else if(p.adult)reset('adult');else if(tab==='unpinned')reset('all');
+ openPlace(p)
+}
+window.onhashchange=()=>{const p=dict.get(location.hash.slice(1));if(p)viaLink(p);else reset()};
 filters();render();
 const cityLabels=[
  ['СТАРЫЙ ГОРОД',13.751,100.495],['СИАМ',13.750,100.534],['СИЛОМ',13.724,100.531],['САТХОН',13.712,100.536],['НАНА',13.7465,100.555],['АСОК',13.732,100.561],['ЧАЙНАТАУН',13.743,100.510],['ТОНБУРИ',13.727,100.483],['ЛЮМПИНИ',13.734,100.543],['РАМА IX',13.7595,100.573],['ДУСИТ',13.774,100.515],['АРИ',13.779,100.544],['ЭККАМАЙ',13.728,100.588],['БАНГ РАК',13.731,100.521],['БАНГ НА',13.672,100.614],['ХУАЙКХВАНГ',13.776,100.581],['ОН НУТ',13.706,100.606],['ПХРАКХАНОНГ',13.716,100.595],['БАНГ КХЭ',13.709,100.409],['БАНГ СЫ',13.812,100.530],['ЧАТУЧАК',13.813,100.558],['ПАТХУМВАН',13.740,100.524],['ПХРОМ ПХОНГ',13.725,100.572]
@@ -2970,19 +4527,21 @@ const Atlas=L.GridLayer.extend({
  }
 });
 function drawAreas(){
- areaLayer.clearLayers();if(!geo)return;
+ areaLayer.clearLayers();if(!geo||tab==='unpinned')return;
  const z=map.getZoom();
  geo.districts.forEach((f,i)=>{
   if(i>=9&&i<=11)return;
   const p=data.find(p=>p.feature===i),active=p&&selected===p;
+  if(tab==='adult'&&!active&&!shown.includes(p)&&!(i===15&&shown.some(t=>t.id==='soi4n')))return;
   if(!active&&(i<3?!$('#borders').checked:!$('#lines').checked||z<14))return;
   const color=['#157568','#276eaa','#754aaf'][i]||(['#d4406a','#9c448f','#654dc7','#e85d3c'][i-3])||'#d57834';
   const layer=L.geoJSON(f,{style:{color,weight:active?5:i<3?2:3,opacity:active?.95:.77,fillOpacity:.09,interactive:i>=3}}).addTo(areaLayer);
-  if(p&&i>=3)layer.bindTooltip(p.n).on('click',()=>openPlace(p));
+  const target=i===15?dict.get('soi4n'):p;
+  if(target&&i>=3)layer.bindTooltip(target.n).on('click',()=>openPlace(target));
  })
 }
 function drawPins(){
- if(!map||paused)return;
+ if(!map||paused||tab==='unpinned')return;
  pinLayer.clearLayers();markerById.clear();markers=[];
  const showing=selected?[selected,...shown.filter(p=>p!==selected)]:shown;
  const size=map.getSize(),spots=[],z=map.getZoom();
@@ -3059,8 +4618,8 @@ function setup(){
  };
  results.onpointerover=e=>{const id=e.target.closest('[data-row]')?.dataset.row;if(id)markerById.get(id)?.openTooltip()};
  results.onpointerout=e=>{const id=e.target.closest('[data-row]')?.dataset.row;if(id)markerById.get(id)?.closeTooltip()};
- new ResizeObserver(()=>{map.invalidateSize({animate:false});drawPins()}).observe($('#scene'));
- const p=dict.get(location.hash.slice(1));if(p)openPlace(p);else{drawPins();drawAreas()}
+ new ResizeObserver(()=>{if(tab!=='unpinned'){map.invalidateSize({animate:false});drawPins()}}).observe($('#scene'));
+ const p=dict.get(location.hash.slice(1));if(p)viaLink(p);else{drawPins();drawAreas()}
 }
 async function start(){
  try{
