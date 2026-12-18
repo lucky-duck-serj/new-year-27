@@ -951,11 +951,11 @@ nav [data-tab=hotels][aria-pressed=true]:after{background:#2968bc}
 <button data-tab="all"><i data-icon="map"></i>Карта</button>
 <button data-tab="tops"><i data-icon="top"></i>Топы</button>
 <button data-tab="events"><i data-icon="date"></i>Афиша</button>
-<button data-tab="hotels"><i data-icon="hotel"></i>Отели</button>
 <button data-tab="gogo" title="Go-Go · бары и улицы 18+"><i data-icon="disco"></i>Go-Go</button>
 <button data-tab="adult"  title="Ночные заведения и шоу"><i data-icon="night"></i>18+</button>
 <button data-tab="unpinned" title="События и места без точки на карте"><i data-icon="nopin"></i>Без точки</button>
 <button data-tab="fav"><i data-icon="heart"></i>Избранное <small id="num"></small></button>
+<button data-tab="hotels"><i data-icon="hotel"></i>Отели</button>
 </nav>
 <div class="right"><time id="clock"></time><button id="about" aria-label="О путеводителе" title="О путеводителе"><i data-icon="info"></i></button></div>
 </header>
@@ -6048,6 +6048,7 @@ function hash(id=''){
 }
 function mapMode(hide){
  main.classList.toggle('nomap',hide);
+ if(hide&&map)drawPins();
  (hide?main:$('#scene')).append($('#notice'));
 }
 function list(redraw=true){pathStack.length=0;mapMode(tab==='unpinned');selected=null;group=[];hash(tabsWithLinks.includes(tab)?tab:'');detail.hidden=true;detail.innerHTML='';$('#overview').hidden=false;$('#peek span').textContent='Список · '+shown.length;if(redraw&&map&&tab!=='unpinned'){drawPins();drawAreas()}}
@@ -6124,12 +6125,19 @@ document.addEventListener('click',e=>{
   if(tab==='fav')render(false,true);else $$('[data-like="'+a.like+'"]').forEach(k=>k.setAttribute('aria-pressed',fav.has(a.like)));
  }
  if(a.near)followPlace(dict.get(a.near));
- if(a.place)openPlace(dict.get(a.place),!!group.length);
+ if(a.place){
+  const p=dict.get(a.place);
+  if(tab==='tops'&&p?.c==='hotel')showHotelOnMap(p);
+  else openPlace(p,!!group.length);
+ }
  if('back' in a&&pathStack.length){returnPlace();return}
  if('back' in a||'list' in a){if('back' in a&&selected&&group.length)openGroup(group);else{list();goSheet(tab==='all'?'normal':'big');if(map&&prev&&tab!=='unpinned')map.setView(...prev,{animate:false});prev=null}}
  if(a.go&&map)jump(a.go);
  if(b.id==='share')share();
- if(b.id==='zoom'&&map){if(mobile.matches)goSheet('collapse');focusOn(selected)}
+ if(b.id==='zoom'&&map){
+  if(selected.c==='hotel'&&tab!=='hotels')showHotelOnMap(selected);
+  else{if(mobile.matches)goSheet('collapse');focusOn(selected)}
+ }
  if(b.id==='peek')goSheet('big');
  if(['clear','clearAll'].includes(b.id))reset(tab);
  if(b.id==='about')$('#guide').showModal();
@@ -6148,6 +6156,11 @@ let touch;
 $('#grip').onpointerdown=e=>{touch=e.clientY;$('#grip').setPointerCapture(e.pointerId)};
 $('#grip').onpointerup=e=>goSheet(e.clientY<touch-12?'big':e.clientY>touch+12?'collapse':main.classList.contains('big')?'normal':'collapse');
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('dialog[open]')&&!$('[popover]:popover-open')&&(selected||group.length))detail.querySelector('[data-back]')?.click()});
+function showHotelOnMap(p){
+ reset('hotels');
+ openPlace(p);
+ if(mobile.matches)goSheet('collapse');
+}
 function viaLink(p){
  if(p.zone)reset('gogo');else if(p.stay)reset('hotels');else if(!p.loc)reset('unpinned');else if(p.adult)reset('adult');else if(tab==='unpinned')reset('all');
  openPlace(p)
@@ -6260,13 +6273,16 @@ function drawAreas(){
   if(target&&i>=3)layer.bindTooltip(target.n).on('click',()=>openPlace(target));
  })
 }
+// Keep listings and links intact. Only the Hotels tab maps accommodation.
+function canPin(p){return !!p.loc&&(tab==='hotels'||p.c!=='hotel')}
 function drawPins(){
- if(!map||paused||main.classList.contains('nomap'))return;
+ if(!map||paused)return;
  pinLayer.clearLayers();markerById.clear();markers=[];
+ if(main.classList.contains('nomap'))return;
  const showing=selected?[selected,...shown.filter(p=>p!==selected)]:shown;
  const size=map.getSize(),spots=[],z=map.getZoom();
  for(let p of showing){
-  if(!p.loc)continue;
+  if(!canPin(p))continue;
   const point=map.latLngToContainerPoint(p.loc);
   if(point.x< -30||point.x>size.x+30||point.y< -30||point.y>size.y+30)continue;
   const match=spots.find(s=>point.distanceTo(s.pt)<(mobile.matches?38:43));
@@ -6293,12 +6309,12 @@ function drawPins(){
  }
 }
 function frame(a,max=16){
- const pts=a.filter(p=>p.loc).map(p=>p.loc);if(!pts.length)return;
+ const pts=a.filter(canPin).map(p=>p.loc);if(!pts.length)return;
  map.fitBounds(pts,{paddingTopLeft:[35,89],paddingBottomRight:[69,53],maxZoom:max,animate:false});
 }
 function focusOn(p){
+ if(!canPin(p))return;
  if(!prev)prev=[map.getCenter(),map.getZoom()];
- if(!p.loc)return;
  if(p.feature!=null&&geo){const bb=L.geoJSON(geo.districts[p.feature]).getBounds();if(p.id!=='nana')return map.fitBounds(bb,{maxZoom:18,paddingTopLeft:[40,67],paddingBottomRight:[53,45],animate:false})}
  map.setView(p.loc,p.approx?15.5:16.25,{animate:false});
 }
